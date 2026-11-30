@@ -129,6 +129,38 @@ class Menu(unittest.TestCase):
         B.neteja({"1": {}}, estat)
         self.assertEqual(estat, {"resums": {"1": "d"}, "pendents": {"x": {"avis": {}, "canal": False, "chats": ["1"]}}})
 
+    def test_a_juanjo_amb_la_capcalera_dels_avisos_i_al_public_sense(self):
+        # Lo que va a Juanjo lleva la cabecera de avisar-juanjo con su tipo
+        # (ADR 0132); Telegram, de mentira: no sale nada.
+        enviats = []
+
+        class Fals:
+            def __init__(self, token):
+                self.token = token
+
+            def __call__(self, metode, **p):
+                enviats.append((self.token, metode, p))
+                return 3
+
+        config = os.path.join(B.BASE, "propi.json")
+        B.desa(config, {"token": "propi", "chat_id": "1"})
+        original = B.Api
+        B.Api = Fals
+        try:
+            with unittest.mock.patch.dict(os.environ, {"AVISAR_CONFIG": config}):
+                B.avisa_juanjo("Temps a Montflorit: prova.", "fallo")
+                B.avisa_juanjo("Temps a Montflorit: alta.")
+                B.informe()
+        finally:
+            B.Api = original
+        textos = [p["text"] for t, m, p in enviats if m == "sendMessage"]
+        self.assertEqual(len(textos), 3)
+        self.assertTrue(textos[0].startswith("🌦️ #meteo · 🔴 FALLO\n⚙️ Temps a Montflorit · bot de Telegram · "))
+        self.assertTrue(textos[0].endswith("\n\nTemps a Montflorit: prova."))
+        self.assertTrue(textos[1].startswith("🌦️ #meteo\n⚙️ Temps a Montflorit · bot de Telegram · "))
+        self.assertTrue(textos[2].startswith("🌦️ #meteo\n⚙️ ") and "suscriptores en el bot" in textos[2])
+        self.assertTrue(all(t == "propi" for t, m, p in enviats if m == "sendMessage"))
+
     def test_alta_avisa_a_juanjo_sense_nom(self):
         avisos, original = [], B.avisa_juanjo
         B.avisa_juanjo = avisos.append
@@ -1188,8 +1220,8 @@ class Registre(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         B.DADES = B.BASE = self.dir.name
-        self.avisos, self.original = [], B.avisa_juanjo
-        B.avisa_juanjo = self.avisos.append
+        self.avisos, self.tipus, self.original = [], [], B.avisa_juanjo
+        B.avisa_juanjo = lambda t, tipus="info": (self.avisos.append(t), self.tipus.append(tipus))
 
     def tearDown(self):
         B.avisa_juanjo = self.original
@@ -1228,6 +1260,7 @@ class Registre(unittest.TestCase):
         self.assertIn("aviso riera:1 caducado sin entregar a el canal y 1 chat(s)", self.registre())
         self.assertEqual(len(self.avisos), 1)
         self.assertIn("ha caducado sin llegar", self.avisos[0])
+        self.assertEqual(self.tipus, ["fallo"])                       # rótulo rojo (ADR 0132)
         self.assertEqual(estat["pendents"], {})
         # Un aviso de lluvia caducado deja rastro, pero no molesta a Juanjo.
         with open(os.path.join(self.dir.name, "avisos.json"), "w") as f:

@@ -1,6 +1,6 @@
 # 132. El tipo de cada aviso a Juanjo
 
-Fecha: 2026-11-30 · Estado: aceptado
+Fecha: 2026-11-30 · Estado: aceptado (ampliado el mismo día al bot público, 3.243.1)
 
 ## Contexto
 
@@ -77,8 +77,18 @@ Cómo va:
   `reserva/avisar-juanjo`: si `avisar-juanjo` cambia los suyos, se cambian
   también aquí.
 - Un aviso nuevo a Juanjo tiene que elegir su tipo; sin él sale como `info`.
-- El bot público de IONOS (`bot/bot.py`) manda a Juanjo su resumen y algún
-  aviso con su propio bot, sin esta cabecera: queda fuera de este cambio.
+
+## Ampliación: lo que el bot público manda a Juanjo (3.243.1)
+
+El mismo 30-11-2026 Juanjo pidió que el tipo llegara a todos sus mensajes,
+también a los que el bot público de IONOS (`bot/bot.py`, ADR 0034) le manda en
+privado con el bot de los agentes. `avisa_juanjo(text, tipus="info")` y el
+informe de los lunes (`bot.py informe`) ponen delante la cabecera de
+`avis_privat.capcalera` (`⚙️ Temps a Montflorit · bot de Telegram · HH:MM`):
+**info** para las altas y bajas del bot, del canal y de los avisos de la web
+(`bot/push.py`) y para el informe; **fallo** para el aviso que caduca sin
+llegar al canal o a los suscriptores. Si `avis_privat` no se pudiera cargar,
+sale al menos `🌦️ #meteo`. Lo que el bot manda al público no cambia.
 
 ## Validación
 

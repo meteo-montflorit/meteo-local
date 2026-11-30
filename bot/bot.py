@@ -2020,13 +2020,26 @@ def text_estadistiques(dies=(7, 30), avui=None):
     return "\n".join(linies)
 
 
-def avisa_juanjo(text):
-    """A Juanjo, con su bot de avisos (el del vigía de IONOS). Sin nombres de
-    nadie: el bot promete guardar solo el identificador."""
+def capcalera_juanjo(tipus="info"):
+    """La cabecera de los avisos a Juanjo, la de avisar-juanjo (ADR 0132): el
+    origen y el tipo en la primera línea, la de la notificación; quién, de qué y
+    la hora en la segunda. Solo en lo que va a Juanjo, nunca al público."""
+    try:
+        sys.path.insert(0, REPO)
+        import avis_privat as AP
+        return AP.capcalera(tipus, assumpte="bot de Telegram")
+    except Exception:
+        return "🌦️ #meteo"
+
+
+def avisa_juanjo(text, tipus="info"):
+    """A Juanjo, con su bot de avisos (el del vigía de IONOS), con la cabecera
+    y el tipo de los demás avisos (ADR 0132). Sin nombres de nadie: el bot
+    promete guardar solo el identificador."""
     propi = llegeix(os.environ.get("AVISAR_CONFIG", os.path.expanduser("~/.vigilancia-nas/config.json")), {})
     if propi.get("token") and propi.get("chat_id"):
         try:
-            Api(propi["token"])("sendMessage", chat_id=propi["chat_id"], text=text)
+            Api(propi["token"])("sendMessage", chat_id=propi["chat_id"], text=f"{capcalera_juanjo(tipus)}\n\n{text}")
         except Exception as ex:
             registra(f"no se ha podido avisar a Juanjo: {ex}")
 
@@ -2301,7 +2314,7 @@ def reparteix(api, subs, estat, moment):
                 registra(f"aviso {clau} caducado sin entregar a {' y '.join(on)}")
                 if a["tipus"] in CANAL_TIPUS:
                     avisa_juanjo(f"Temps a Montflorit: el aviso {clau} ha caducado sin llegar a {' y '.join(on)}. "
-                                 "Telegram lo ha rechazado durante toda su vigencia: mira errors.log del bot.")
+                                 "Telegram lo ha rechazado durante toda su vigencia: mira errors.log del bot.", "fallo")
             del pendents[clau]
             continue
         if p["canal"]:
@@ -2499,7 +2512,7 @@ def informe():
             + text_estadistiques(dies=(7,)))
     propi = llegeix(os.environ.get("AVISAR_CONFIG", os.path.expanduser("~/.vigilancia-nas/config.json")), {})
     if propi.get("token") and propi.get("chat_id"):
-        Api(propi["token"])("sendMessage", chat_id=propi["chat_id"], text=text)
+        Api(propi["token"])("sendMessage", chat_id=propi["chat_id"], text=f"{capcalera_juanjo('info')}\n\n{text}")
     print(text)
 
 
