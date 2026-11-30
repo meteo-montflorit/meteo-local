@@ -46,13 +46,14 @@ class Reparador(unittest.TestCase):
         git("commit", "-q", "-m", "inici", cwd=self.treball)
         git("push", "-q", "origin", "HEAD:main", cwd=self.treball)
         self.sha = git("rev-parse", "HEAD", cwd=self.treball)
-        self.avisos = []
+        self.avisos, self.tipus = [], []
         self.agents = []
         for p in (mock.patch.object(R, "URL_REPO", self.origen),
                   mock.patch.object(R, "ESTAT_DIR", self.estat),
                   mock.patch.object(R, "REGISTRE_DIR", os.path.join(self.estat, "registre")),
                   mock.patch.object(R, "instala_eslint", lambda copia: None),
-                  mock.patch.object(R, "avisa", self.avisos.append),
+                  mock.patch.object(R, "avisa", lambda t, tipus="fallo": (self.avisos.append(t),
+                                                                          self.tipus.append(tipus))),
                   mock.patch.object(R, "AUTOR", ["-c", "user.name=p", "-c", "user.email=p@p"])):
             p.start()
             self.addCleanup(p.stop)
@@ -116,6 +117,7 @@ class Reparador(unittest.TestCase):
         self.font_que_falla({"arreglat": False, "detall": "x" * 2000})
         self.assertNotIn("xxx", self.avisos[0])
         self.assertIn("no ho ha aconseguit", self.avisos[0])
+        self.assertEqual(self.tipus, ["fallo"])
         self.assertEqual(self.registre()[-1]["resultat"], "no_arreglat")
 
     def test_espera_que_la_sessio_ho_arregli_abans(self):
@@ -143,6 +145,7 @@ class Reparador(unittest.TestCase):
         self.assertEqual(self.avisos, ["Temps a Montflorit: las comprobaciones de la 3.170.0 fallaban "
                                        "(una traducción sin hacer). Un agente lo ha arreglado y ya está "
                                        "publicada la 3.170.1."])
+        self.assertEqual(self.tipus, ["resuelto"])               # rótulo verde en Telegram (ADR 0132)
         with mock.patch.object(R, "publicat", lambda sha: True):
             R.comprova()
         self.assertEqual(len(self.avisos), 1)                    # una sola vez

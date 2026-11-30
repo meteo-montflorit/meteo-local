@@ -532,11 +532,13 @@ def chat_juanjo():
     return llegeix(CONFIG_BOT, {}).get("chat_id")
 
 
-def envia(text, **params):
+def envia(text, tipus="revisar", **params):
     """A Juanjo, con la cabecera de los demás mensajes de IA del bot (la de
-    avisar-juanjo): quién escribe, cuándo y de qué. Juanjo, 19-10-2026: «el
-    revisor no se identifica al escribirme como hacen el resto de mensajes de IA»."""
-    cap = f"🤖 <b>Claude</b> · {ara():%Y-%m-%d %H:%M} · <b>Temps a Montflorit, revisor</b>"
+    avisar-juanjo): el origen y el tipo (ADR 0132), y quién escribe, de qué y
+    cuándo. Juanjo, 19-10-2026: «el revisor no se identifica al escribirme como
+    hacen el resto de mensajes de IA»."""
+    import avis_privat as AP
+    cap = AP.capcalera(tipus, qui="Claude", assumpte="Temps a Montflorit, revisor", html_=True, icona="🤖")
     return telegram("sendMessage", chat_id=chat_juanjo(), text=f"{cap}\n\n{html.escape(text[:3800])}",
                     parse_mode="HTML", **params)
 
@@ -629,7 +631,8 @@ def revisa(casa_json, avisos_json, moment=None, prova=False, demana_=None, pagin
             if accio in ("corregit", "proposta"):
                 n = str(max([int(k) for k in preguntes] + [0]) + 1)
                 try:
-                    r, _ = envia(missatge(p, accio, abans, despres), reply_markup=botons(n, accio))
+                    r, _ = envia(missatge(p, accio, abans, despres), "decide" if accio == "proposta" else "revisar",
+                                 reply_markup=botons(n, accio))
                     preguntes[n] = {"missatge": r["message_id"], "accio": accio, "correccio": c,
                                     "t": H.clau(moment)}
                 except Exception as ex:
@@ -645,7 +648,7 @@ def revisa(casa_json, avisos_json, moment=None, prova=False, demana_=None, pagin
             if lleus:
                 text += ["", f"Y {lleus} leve(s), en el registro."]
             try:
-                envia("\n".join(text))
+                envia("\n".join(text), "fallo")
             except Exception as ex:
                 fets.append({"error_telegram": str(ex)})
         estat["informats"] = (estat.get("informats") or []) + [

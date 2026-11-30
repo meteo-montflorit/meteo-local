@@ -175,7 +175,8 @@ class Vigilancia(unittest.TestCase):
         self.dir.cleanup()
 
     def pas(self, minuts, casa_ok, veines):
-        return ES.vigila(casa_ok, veines, ARA + dt.timedelta(minutes=minuts), self.enviats.append, self.ruta)
+        return ES.vigila(casa_ok, veines, ARA + dt.timedelta(minutes=minuts),
+                         lambda m, tipus="": self.enviats.append(m), self.ruta)
 
     def test_la_casa_avisa_als_30_minuts_i_quan_torna(self):
         totes = list(casa.C.VEINES)

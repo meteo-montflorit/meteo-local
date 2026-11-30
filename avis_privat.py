@@ -31,19 +31,50 @@ PENDENTS = os.path.join(DIR, "avisos-pendents.jsonl")
 ORDRE = os.environ.get("AVISAR_JUANJO", "avisar-juanjo")
 ASSUMPTE = "meteo-local"
 VIGENCIA_MIN = 180
+QUI = "Temps a Montflorit"
+
+# El tipo de cada aviso (ADR 0132): avisar-juanjo lo pone resaltado en la
+# primera línea, la que Juanjo ve en la notificación (Juanjo, 30-11-2026:
+# «estoy recibiendo demasiados y se me mezclan los mensajes si todo va con el
+# mismo formato»). Los mismos tipos y rótulos que avisar-juanjo; «info», sin
+# rótulo. Los que escriben por la API del bot sin pasar por avisar-juanjo
+# (confirmacio.py, revisor.py) arman la misma cabecera con capcalera().
+TIPUS = {
+    "fallo": ("🔴", "FALLO"),
+    "resuelto": ("🟢", "RESUELTO"),
+    "decide": ("🟠", "DECIDE"),
+    "revisar": ("👀", "PARA VER"),
+    "hecho": ("✅", "HECHO"),
+    "recordatorio": ("🔔", "RECORDATORIO"),
+    "info": ("", ""),
+}
+ORIGEN = "🌦️ #meteo"
+
+
+def capcalera(tipus, qui=QUI, assumpte=ASSUMPTE, html_=False, icona="⚙️"):
+    """La cabecera de avisar-juanjo, para los mensajes que no pasan por él: el
+    origen y el tipo en la primera línea; quién, de qué y la hora en la segunda."""
+    import html
+    icona_t, rotul = TIPUS.get(tipus, ("", ""))
+    detall = f"{icona} {qui} · {assumpte} · {H.local(H.ara()):%H:%M}"
+    if html_:
+        return (f"{ORIGEN}" + (f" · {icona_t} <b>{rotul}</b>" if rotul else "")
+                + f"\n<i>{html.escape(detall)}</i>")
+    return f"{ORIGEN}" + (f" · {icona_t} {rotul}" if rotul else "") + f"\n{detall}"
 
 
 def ara_():
     return H.ara()
 
 
-def _executa(text, assumpte):
+def _executa(text, assumpte, tipus=""):
     """True si avisar-juanjo lo ha entregado (código 0)."""
     try:
-        # Firma el programa, no Claude (Juanjo, 19-10-2026); por la variable y no
-        # con --de, que el avisar-juanjo de la reserva no entiende.
+        # Firma el programa, no Claude (Juanjo, 19-10-2026), y el tipo va por la
+        # variable y no con --de y --tipo, que el avisar-juanjo de la reserva
+        # solo entiende --asunto.
         return subprocess.run([ORDRE, "--asunto", assumpte, text], check=False, timeout=120,
-                              env={**os.environ, "AVISAR_AGENTE": "Temps a Montflorit"},
+                              env={**os.environ, "AVISAR_AGENTE": QUI, "AVISAR_TIPO": tipus},
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -65,16 +96,16 @@ def _desa(llista):
     os.replace(PENDENTS + ".tmp", PENDENTS)
 
 
-def envia(text, assumpte=ASSUMPTE, vigencia_min=VIGENCIA_MIN, ara=None):
-    """Manda el aviso. True si Telegram lo ha aceptado; si no, queda apuntado
-    para reintentarlo hasta que caduque."""
-    if _executa(text, assumpte):
+def envia(text, assumpte=ASSUMPTE, vigencia_min=VIGENCIA_MIN, ara=None, tipus=""):
+    """Manda el aviso, con su tipo (TIPUS). True si Telegram lo ha aceptado; si
+    no, queda apuntado para reintentarlo hasta que caduque."""
+    if _executa(text, assumpte, tipus):
         return True
     ara = ara or ara_()
     llista = pendents()
     llista.append({"hora": H.clau(ara),
                    "fins": H.clau(ara + dt.timedelta(minutes=vigencia_min)),
-                   "assumpte": assumpte, "text": text})
+                   "assumpte": assumpte, "tipus": tipus, "text": text})
     _desa(llista)
     return False
 
@@ -90,7 +121,7 @@ def reintenta(ara=None):
     for p in llista:
         if H.llegeix(p["fins"]) < ara:
             caducats.append(p)
-        elif _executa(p["text"], p["assumpte"]):
+        elif _executa(p["text"], p["assumpte"], p.get("tipus", "")):
             entregats.append(p)
         else:
             queden.append(p)

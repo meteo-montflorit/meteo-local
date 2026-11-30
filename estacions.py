@@ -85,7 +85,7 @@ def vigila(casa_ok, veines_ok, ahora, envia=None, ruta=None):
         if not falla:
             if s and s.get("avisat"):
                 qui = TORNA.get(clau, f"l'estació veïna {clau}")
-                missatges.append(f"Temps a Montflorit: {qui} torna a respondre.")
+                missatges.append((f"Temps a Montflorit: {qui} torna a respondre.", "resuelto"))
             estat.pop(clau, None)
             continue
         if not s:
@@ -101,13 +101,14 @@ def vigila(casa_ok, veines_ok, ahora, envia=None, ruta=None):
             continue
         s["avisat"] = True
         if clau in FALLA:
-            missatges.append(FALLA[clau].format(h=f"{H.local(des_de):%H:%M}"))
+            missatges.append((FALLA[clau].format(h=f"{H.local(des_de):%H:%M}"), "fallo"))
         else:
-            missatges.append(VEINA.format(e=clau, nom=C.VEINES[clau]["nom"], d=f"{H.local(des_de):%d/%m %H:%M}"))
+            missatges.append((VEINA.format(e=clau, nom=C.VEINES[clau]["nom"], d=f"{H.local(des_de):%d/%m %H:%M}"),
+                              "fallo"))
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta + ".tmp", "w", encoding="utf-8") as f:
         json.dump(estat, f)
     os.replace(ruta + ".tmp", ruta)
-    for m in missatges:
-        envia(m)
-    return missatges
+    for m, tipus in missatges:
+        envia(m, tipus=tipus)
+    return [m for m, _ in missatges]

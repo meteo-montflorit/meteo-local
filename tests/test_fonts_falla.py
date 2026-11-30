@@ -17,13 +17,14 @@ class FontsFalla(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.ruta = os.path.join(self.dir.name, "fonts-falla.json")
-        self.enviats = []
+        self.enviats, self.tipus = [], []
 
     def tearDown(self):
         self.dir.cleanup()
 
     def passa(self, errors, hores):
-        return FF.vigila(errors, T0 + dt.timedelta(hours=hores), envia=self.enviats.append, ruta=self.ruta)
+        return FF.vigila(errors, T0 + dt.timedelta(hours=hores), envia=lambda m, tipus="": (self.enviats.append(m), self.tipus.append(tipus)),
+                         ruta=self.ruta)
 
     def test_des_de_quan_i_un_avis_si_dura_i_es_de_la_xarxa(self):
         e = ["avisos: HTTP Error 500: Internal Server Error"]
@@ -38,6 +39,7 @@ class FontsFalla(unittest.TestCase):
         self.assertEqual(len(self.enviats), 1)                                       # una sola vegada
         self.assertEqual(self.passa([], 6), {})
         self.assertEqual(self.enviats[-1], "Temps a Montflorit: torna a funcionar una font, els avisos de l'AEMET (Meteoalarm).")
+        self.assertEqual(self.tipus, ["fallo", "resuelto"])                         # rótulos de Telegram (ADR 0132)
 
     def test_si_sembla_del_programa_ho_fa_el_reparador(self):
         e = ["trens: tipus de camp desconegut: 4"]

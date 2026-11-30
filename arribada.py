@@ -178,7 +178,8 @@ def aprèn(pluja, regs, avisa=True, avui=None):
          f"minuts, amb el d'ara {error(cs, actual):.0f} ({inicis} inicis; guanya en el {round(100 * seguretat)} % "
          "dels remostrejos per inicis). S'aplicarà demà; per aturar-ho, demana-ho a Claude abans.")
     if avisa:
-        subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", t], check=False)
+        subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", "--tipo", "revisar", t],
+                       check=False)
     return t
 
 

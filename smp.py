@@ -597,5 +597,5 @@ def marca_falla(marca, error, avisa=True, reserva=False):
         print(text)
         if avisa:
             import avis_privat
-            avis_privat.envia(text)
+            avis_privat.envia(text, tipus="resuelto" if not ara else "fallo")
     return text

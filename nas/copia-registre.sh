@@ -55,7 +55,8 @@ if (avui - ok).days > dies and not e.get("avisat"):
     sys.path.insert(0, repo)
     import avis_privat as AP
     AP.envia(f"Fa {(avui - ok).days} dies que el NAS no pot copiar el registre a GitHub "
-             f"(meteo-local-registre). Darrer error: {e.get('resultat', '?')}", vigencia_min=24 * 60)
+             f"(meteo-local-registre). Darrer error: {e.get('resultat', '?')}", vigencia_min=24 * 60,
+             tipus="fallo")
     e["avisat"] = sys.argv[2]
     json.dump(e, open(ruta, "w"), ensure_ascii=False)
 PY

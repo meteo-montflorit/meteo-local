@@ -135,3 +135,4 @@
 
 Plantilla: [0000-plantilla.md](0000-plantilla.md). Para crear uno: `nuevo-adr "Título"`.
 | [0131](0131-widget-de-android.md) | Widget de Android con la tarjeta de «Ara» | aceptado |
+| [0132](0132-el-tipo-de-cada-aviso-a-juanjo.md) | El tipo de cada aviso a Juanjo | aceptado |

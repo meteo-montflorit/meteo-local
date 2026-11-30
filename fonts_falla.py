@@ -110,7 +110,7 @@ def vigila(errors, ahora, envia=None, ruta=None):
     for f in [f for f in estat if f not in ara_fallen]:
         s = estat.pop(f)
         if s.get("avisat"):
-            missatges.append(f"Temps a Montflorit: torna a funcionar una font, {nom(f)}.")
+            missatges.append((f"Temps a Montflorit: torna a funcionar una font, {nom(f)}.", "resuelto"))
     for f, e in ara_fallen.items():
         s = estat.setdefault(f, {"des_de": H.clau(ahora), "avisat": False})
         s["error"] = e
@@ -120,7 +120,8 @@ def vigila(errors, ahora, envia=None, ruta=None):
             continue
         if es_de_xarxa(e):
             s["avisat"] = True
-            missatges.append(text_falla(f, s) + " Sembla de la font, no del programa: si dura, caldrà decidir.")
+            missatges.append((text_falla(f, s) + " Sembla de la font, no del programa: si dura, caldrà decidir.",
+                              "fallo"))
         else:
             # El reparador ho recull (reparador.comprova) i, si no ho arregla, avisa.
             s["reparar"] = True
@@ -132,8 +133,8 @@ def vigila(errors, ahora, envia=None, ruta=None):
         if envia is None:
             import avis_privat
             envia = avis_privat.envia
-        for m in missatges:
-            envia(m)
+        for m, tipus in missatges:
+            envia(m, tipus=tipus)
     return {f: estat[f]["des_de"] for f in ara_fallen}
 
 

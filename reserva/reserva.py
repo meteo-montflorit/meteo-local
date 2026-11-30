@@ -99,14 +99,16 @@ def apunta(text):
         f.write(f"{ara():%F %T}  {text}\n")
 
 
-def avisa(text):
+def avisa(text, tipus="fallo"):
+    """A Juanjo, con el tipo del aviso (ADR 0132): «fallo» o «resuelto»."""
     apunta("avís: " + text.splitlines()[0])
     if os.environ.get("RESERVA_SENSE_AVISOS"):
         print("(sense avisar)", text)
         return
     if AP is None:
-        subprocess.run([AVISA, "--asunto", "meteo-local", text], check=False)
-    elif not AP.envia(text):
+        subprocess.run([AVISA, "--asunto", "meteo-local", text], check=False,
+                       env={**os.environ, "AVISAR_AGENTE": "Temps a Montflorit", "AVISAR_TIPO": tipus})
+    elif not AP.envia(text, tipus=tipus):
         apunta("Telegram no ha acceptat l'avís: queda pendent")
 
 
@@ -192,7 +194,7 @@ def vigila():
         if estat.get("activa"):
             estat["activa"] = False
             desa_estat(estat)
-            avisa("El NAS torna a publicar Temps a Montflorit: la reserva d'IONOS s'atura.")
+            avisa("El NAS torna a publicar Temps a Montflorit: la reserva d'IONOS s'atura.", "resuelto")
         return
     # Al ritme de la pàgina: cada 15 minuts, o cada 6 en mode avís.
     cada = ((dades or {}).get("horari") or {}).get("cada_min", 15) if estat.get("activa") else 0

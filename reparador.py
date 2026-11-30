@@ -97,9 +97,10 @@ def apunta(registre):
           + (f" ({registre['motiu']})" if registre.get("motiu") else ""))
 
 
-def avisa(text):
+def avisa(text, tipus="fallo"):
+    """A Juanjo: lo que sigue roto (fallo) o lo que un agente ha arreglado (resuelto)."""
     subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit (agente reparador)", "--asunto", "meteo-local",
-                    text], check=False, timeout=120)
+                    "--tipo", tipus, text], check=False, timeout=120)
 
 
 # --- Lo que se comprueba -------------------------------------------------------------
@@ -413,7 +414,7 @@ def comprova(ara=None):
         if estat.get("avisa"):
             sha = estat["avisa"]["sha"]
             if publicat(sha):
-                avisa(estat.pop("avisa")["text"])
+                avisa(estat.pop("avisa")["text"], "resuelto")
             elif fallit == sha:
                 estat.pop("avisa")                    # lo apunta la rama de los commits propios
             desa(ruta("estat"), estat)

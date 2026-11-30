@@ -201,18 +201,19 @@ def comprova(marca, avisa=True, get_json=None):
     import os
     import subprocess
     error = prova(get_json)
-    text = None
+    text, tipus = None, "fallo"
     if error and not os.path.exists(marca):
         open(marca, "w").close()
         text = (f"Temps a Montflorit: el mapa de talls de llum d'e-distribució ha deixat de funcionar ({error}). "
                 "La consulta «Llum» i /llum diuen que no hi ha dades fins que es torni a llegir: mira llum.py.")
     elif not error and os.path.exists(marca):
         os.remove(marca)
-        text = "Temps a Montflorit: el mapa de talls de llum d'e-distribució torna a funcionar."
+        text, tipus = "Temps a Montflorit: el mapa de talls de llum d'e-distribució torna a funcionar.", "resuelto"
     if text:
         print(text)
         if avisa:
-            subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", text], check=False)
+            subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", "--tipo", tipus,
+                            text], check=False)
     return error
 
 

@@ -60,10 +60,11 @@ def telegram(metode, config=None, **params):
 
 def capcalera(text):
     """La pregunta, amb la capçalera dels altres avisos d'un programa (la
-    d'avisar-juanjo): qui escriu i quan. Juanjo, 19-10-2026: «cualquier ia que
-    me escriba debe identificarse de algún modo, así conozco el contexto»."""
-    import hora as H
-    return f"⚙️ Temps a Montflorit · {H.local(H.ara()):%Y-%m-%d %H:%M}\n\n{text}"
+    d'avisar-juanjo): l'origen i el tipus, una pregunta que espera la seva
+    resposta (ADR 0132), i qui escriu i quan. Juanjo, 19-10-2026: «cualquier ia
+    que me escriba debe identificarse de algún modo, así conozco el contexto»."""
+    import avis_privat as AP
+    return f"{AP.capcalera('decide')}\n\n{text}"
 
 
 def files(ruta):

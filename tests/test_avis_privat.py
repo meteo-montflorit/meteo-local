@@ -50,6 +50,27 @@ class Cua(unittest.TestCase):
         self.assertEqual(self.rebuts(), ["--asunto meteo-local Hola"])
         self.assertEqual(AP.pendents(), [])
 
+    def test_el_tipus_va_per_la_variable_i_es_conserva_a_la_cua(self):
+        # Per la variable i no amb --tipo, que l'avisar-juanjo de la reserva no
+        # entén (ADR 0132); si no s'entrega, el reintent porta el mateix tipus.
+        with open(AP.ORDRE, "w") as f:
+            f.write("#!/bin/sh\n"
+                    f"f=$(ls {self.fallades} 2>/dev/null | head -1)\n"
+                    f"if [ -n \"$f\" ]; then rm {self.fallades}/$f; exit 1; fi\n"
+                    f"printf '%s|%s|%s\\n' \"$AVISAR_AGENTE\" \"$AVISAR_TIPO\" \"$*\" >> {self.enviats}\n")
+        self.falla(1)
+        self.assertFalse(AP.envia("Riera", ara=ARA, tipus="fallo"))
+        AP.reintenta(ARA + dt.timedelta(minutes=6))
+        self.assertTrue(AP.envia("Torna", ara=ARA, tipus="resuelto"))
+        self.assertEqual(self.rebuts(), ["Temps a Montflorit|fallo|--asunto meteo-local Riera",
+                                         "Temps a Montflorit|resuelto|--asunto meteo-local Torna"])
+
+    def test_capcalera_com_la_d_avisar_juanjo(self):
+        self.assertTrue(AP.capcalera("decide").startswith("🌦️ #meteo · 🟠 DECIDE\n⚙️ Temps a Montflorit · meteo-local · "))
+        self.assertTrue(AP.capcalera("info").startswith("🌦️ #meteo\n"))
+        cap = AP.capcalera("fallo", qui="Claude", assumpte="revisor <x>", html_=True, icona="🤖")
+        self.assertTrue(cap.startswith("🌦️ #meteo · 🔴 <b>FALLO</b>\n<i>🤖 Claude · revisor &lt;x&gt; · "))
+
     def test_primer_rebutjat_segon_acceptat_una_sola_entrega(self):
         self.falla(1)
         self.assertFalse(AP.envia("Perill", ara=ARA))

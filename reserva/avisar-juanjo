@@ -2,12 +2,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # El «avisar-juanjo» del servidor de reserva (ADR 0032): el mismo bot de
 # Telegram que en el NAS, con las credenciales que el vigía ya tiene en IONOS.
-# Acepta la forma del NAS: avisar-juanjo [--asunto ASUNTO] TEXTO
+# Acepta la forma del NAS: avisar-juanjo [--asunto ASUNTO] TEXTO. Quién
+# escribe y el tipo del aviso, por las variables AVISAR_AGENTE y AVISAR_TIPO
+# (avis_privat.py); con ellos, la misma cabecera en dos líneas que el del NAS:
+# origen y tipo, y quién, de qué y la hora (ADR 0132).
 set -u
 CONFIG="${AVISAR_CONFIG:-$HOME/.vigilancia-nas/config.json}"
 asunto=""
 [ "${1:-}" = "--asunto" ] && { asunto="$2"; shift 2; }
 texto="$*"
+case "${AVISAR_TIPO:-}" in
+  fallo) rotulo=" · 🔴 FALLO" ;;
+  resuelto) rotulo=" · 🟢 RESUELTO" ;;
+  decide) rotulo=" · 🟠 DECIDE" ;;
+  revisar) rotulo=" · 👀 PARA VER" ;;
+  hecho) rotulo=" · ✅ HECHO" ;;
+  recordatorio) rotulo=" · 🔔 RECORDATORIO" ;;
+  *) rotulo="" ;;
+esac
+cabecera="🌦️ #meteo$rotulo
+⚙️ ${AVISAR_AGENTE:-Temps a Montflorit} · ${asunto:-meteo-local}, reserva · $(TZ=Europe/Madrid date +%H:%M)"
 leer() {
   sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\{0,1\}\([^",}]*\)"\{0,1\}.*/\1/p' "$CONFIG" 2>/dev/null | head -1
 }
@@ -17,5 +31,7 @@ token=$(leer token); chat=$(leer chat_id)
 # llama (avis_privat.py) lo deja pendiente para reintentarlo.
 curl -sf -m 30 -o /dev/null \
   --data-urlencode "chat_id=$chat" \
-  --data-urlencode "text=${asunto:+[$asunto, reserva] }$texto" \
+  --data-urlencode "text=$cabecera
+
+$texto" \
   "https://api.telegram.org/bot$token/sendMessage"

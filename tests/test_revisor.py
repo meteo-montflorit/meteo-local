@@ -198,7 +198,8 @@ class Revisio(unittest.TestCase):
         self.assertIn("dilluns 19", ahora)
         # Con la cabecera de los mensajes de IA, y el texto escapado debajo.
         cap, cos = text.split("\n\n", 1)
-        self.assertIn("🤖 <b>Claude</b>", cap)
+        self.assertIn("🤖 Claude", cap)
+        self.assertTrue(cap.startswith("🌦️ #meteo · 👀 <b>PARA VER</b>\n"))   # corregit: per mirar (ADR 0132)
         self.assertIn("revisor", cap)
         self.assertNotIn("<b>", cos)
         # La clau, amb el començament en UTC (ADR 0128): la mateixa que fa

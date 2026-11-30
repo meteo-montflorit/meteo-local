@@ -338,7 +338,8 @@ def aprèn(pluja, regs, avisa=True, avui=None):
          f"guanya en el {round(100 * seguretat)} % dels remostrejos per episodis). "
          "S'aplicarà demà; per aturar-ho, demana-ho a Claude abans.")
     if avisa:
-        subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", t], check=False)
+        subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", "--tipo", "revisar", t],
+                       check=False)
     return t
 
 
@@ -362,7 +363,8 @@ def verifica(avisa=True, avui=None):
         if n >= MIN_EPISODIS:
             t = text(resultat(casos, n))
             if avisa:
-                subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", t], check=False)
+                subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", "--tipo",
+                                "decide", t], check=False)
             os.makedirs(APRENENTATGE, exist_ok=True)
             open(AVIS, "w").close()
             fets.append(t)
@@ -373,7 +375,8 @@ def verifica(avisa=True, avui=None):
         if any(v["metode"] == "vora" for v in variants):
             t = "Temps a Montflorit, final de la pluja: " + text_vora(pluja, regs)
             if avisa:
-                subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", t], check=False)
+                subprocess.run(["avisar-juanjo", "--de", "Temps a Montflorit", "--asunto", "meteo-local", "--tipo",
+                                "revisar", t], check=False)
             os.makedirs(APRENENTATGE, exist_ok=True)
             open(AVIS_VORA, "w").close()
             fets.append(t)
