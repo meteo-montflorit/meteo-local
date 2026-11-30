@@ -2,6 +2,23 @@
 
 Fecha: 2026-10-22 · Estado: aceptado
 
+**30-11-2026 (3.242.2): las nubes, más grandes.** Juanjo vio la nube de la
+tarjeta muy pequeña en el móvil («por que se ve la nube de la tarjeta
+superior tan pequeña?»). Se sumaban tres cosas: en el móvil el hueco del
+dibujo mide 96 px; el dibujo de Meteocons de las nubes solo llena el 62 % del
+ancho y el 39 % del alto de su cuadro (el sol, el 75 %), y con texto debajo
+se encogía al 84 %. Los cinco dibujos que son solo nubes (`cloudy`,
+`overcast`, `overcast-night`, `partly-cloudy-day` y `partly-cloudy-night`,
+`DIBUIXOS_NUVOL` en `casa.js`, clase `.nuvol`) se agrandan 1,35 veces desde el
+centro dentro del mismo cuadro, y 1,25 con texto debajo en la tarjeta
+estrecha, para que la nube acabe (al 75 % del cuadro) antes que el texto (al
+78 %). Como lo que crece es su margen vacío, la tarjeta no cambia de altura
+ni la nube sale del cuadro. Los demás dibujos, como antes. Medido en
+Chromium, Firefox y WebKit, en móvil, tableta y ordenador, con los cinco
+dibujos y con texto debajo y sin él: la tarjeta mide lo mismo que antes; axe-core
+sin incidencias. El widget no cambia: ya recorta cada dibujo a lo que ocupa
+(`android/giny/recursos.py`).
+
 **25-10-2026 (3.199.0): la hora del sol bajo el dibujo.** Mientras dura el
 dibujo del alba y de la puesta (de 6° bajo el horizonte a 6° sobre él, unos
 30 minutos antes y después en otoño), debajo va la hora: «Sortida del sol:

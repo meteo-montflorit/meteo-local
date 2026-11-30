@@ -1678,6 +1678,12 @@ button[title], a[title], label[title], [role="button"][title] { -webkit-touch-ca
   line-height: 1.2; color: var(--heroi-suau); text-align: center; }
 .heroi-sota[hidden], .heroi-sol[hidden] { display: none; }
 .heroi-cel-bloc.amb-sota .heroi-cel { transform: scale(.84); transform-origin: 50% 0; }
+/* Els dibuixos només de núvols (ADR 0121, 30-11-2026), més grans dins del
+   mateix quadre, des del centre: el núvol, que hi ocupa del 23 % al 70 %
+   d'alt, no en surt. Amb text a sota, una mica menys, perquè el núvol acabi
+   (al 75 %) abans que el text (al 78 %). */
+.heroi-cel-bloc.nuvol .heroi-cel { transform: scale(1.35); transform-origin: 50% 50%; }
+.heroi-cel-bloc.nuvol.amb-sota .heroi-cel { transform: scale(1.25); }
 /* Amb dues línies (l'hora del sol i la Lluna), una mica més de marge a sota. */
 .heroi-sota:has(.heroi-sol:not([hidden]) + .heroi-lluna) { padding-bottom: calc(22% - 1.2em + .3rem); }
 .heroi-sol, .heroi-lluna { margin: 0; white-space: nowrap; }
@@ -1697,6 +1703,7 @@ button[title], a[title], label[title], [role="button"][title] { -webkit-touch-ca
     width: auto; max-width: none; margin: calc(var(--cel) * -.22) -.6rem calc(var(--cel) * -.2) auto; }
   .heroi-cel { width: var(--cel); }
   .heroi-cel-bloc.amb-sota .heroi-cel { transform: none; }
+  .heroi-cel-bloc.nuvol .heroi-cel, .heroi-cel-bloc.nuvol.amb-sota .heroi-cel { transform: scale(1.35); }
   .heroi-sota, .heroi-sota:has(.heroi-sol:not([hidden]) + .heroi-lluna) { align-self: center; min-width: 0; max-width: 15rem;
     margin: 0; padding: 0; font-size: 1rem; line-height: 1.4; text-align: right; }
   .heroi-sol, .heroi-lluna { white-space: normal; text-wrap: balance; }

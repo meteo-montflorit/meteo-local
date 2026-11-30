@@ -445,6 +445,8 @@ function liniaFase(fase) {
   return p;
 }
 
+const DIBUIXOS_NUVOL = ['cloudy', 'overcast', 'overcast-night', 'partly-cloudy-day', 'partly-cloudy-night'];
+
 function posaCel(cel) {
   const { sec, dibuix, sota, horaSol, ambFase, sol } = CEL_ARA;
   const textHora = cel.moment === 'alba' ? textSol(sol) : '';
@@ -455,6 +457,11 @@ function posaCel(cel) {
   // pluja, la boira) es fan una mica més petits des de dalt, perquè el text no
   // els trepitgi; l'alba i la posta tenen la part de baix buida.
   dibuix.parentElement.classList.toggle('amb-sota', !sota.hidden && !['sunrise', 'sunset'].includes(cel.dibuix));
+  // Els dibuixos només de núvols omplen poc el seu quadre (el núvol, un 62 %
+  // d'ample i un 39 % d'alt): es fan més grans dins del mateix buit, i la
+  // targeta no creix (Juanjo, 30-11-2026: «por qué se ve la nube… tan
+  // pequeña?»; ADR 0121).
+  dibuix.parentElement.classList.toggle('nuvol', DIBUIXOS_NUVOL.includes(cel.dibuix));
   sec.classList.remove(...[...sec.classList].filter((c) => c.startsWith('cel-')));
   sec.classList.add(`cel-${cel.fons}`);
   const src = `${ARREL}img/meteocons/${cel.dibuix}.svg`;
