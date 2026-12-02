@@ -106,7 +106,18 @@ public class GinyProvider extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         // Primer, el que ja es té (el compte enrere al dia); després, les dades noves.
         pintaTots(context);
-        descarrega(context, goAsync());
+        PendingResult resultat = goAsync();
+        descarrega(context, resultat::finish);
+        // La via principal: la feina programada, que alguns mòbils compleixen millor que aquesta.
+        GinyFeina.programa(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        // Ja no queda cap giny a la pantalla: res a posar al dia.
+        GinyFeina.atura(context);
+        AlarmManager alarmes = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmes != null) alarmes.cancel(refresca(context));
     }
 
     @Override
@@ -120,14 +131,18 @@ public class GinyProvider extends AppWidgetProvider {
         // En canviar l'idioma del mòbil, el giny canvia d'idioma.
         if (Intent.ACTION_LOCALE_CHANGED.equals(intent.getAction())) pintaTots(context);
         // Tocar-lo sense dades, o el reintent després d'una descàrrega fallida.
-        if (ACCIO_REFRESCA.equals(intent.getAction())) descarrega(context, goAsync());
+        if (ACCIO_REFRESCA.equals(intent.getAction())) {
+            PendingResult resultat = goAsync();
+            descarrega(context, resultat::finish);
+        }
     }
 
     // --- Les dades.
 
-    static void descarrega(Context context, PendingResult resultat) {
+    /** Baixa giny.json i torna a pintar els ginys; en acabar, crida «fet» (si n'hi ha). */
+    static void descarrega(Context context, Runnable fet) {
         new Thread(() -> {
-            boolean fet = false;
+            boolean baixat = false;
             try {
                 for (String font : FONTS) {
                     String text = baixa(font);
@@ -139,13 +154,13 @@ public class GinyProvider extends AppWidgetProvider {
                     }
                     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                         .putString("dades", text).apply();
-                    fet = true;
+                    baixat = true;
                     break;
                 }
                 pintaTots(context);
-                if (!fet) reintenta(context);
+                if (!baixat) reintenta(context);
             } finally {
-                if (resultat != null) resultat.finish();
+                if (fet != null) fet.run();
             }
         }).start();
     }

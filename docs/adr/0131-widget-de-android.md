@@ -1,6 +1,6 @@
 # 131. Widget de Android con la tarjeta de «Ara»
 
-Fecha: 2026-11-24 · Estado: aceptado (la parte de los datos, publicada; la app 1.1.0, probada por Juanjo en su móvil desde la prueba interna; la 1.1.1, con la gota de la lluvia, enviada a revisión de Google para producción el 24-11-2026 a las 10:50 y retirada sin publicar esa tarde; la 1.1.2, con el 4×2 rehecho, que la sustituye con las mismas notas de la versión, enviada a revisión para producción el 24-11-2026 a las 17:26 y publicada en Google Play el 25-11-2026 a las 8:52; la 1.1.3, con el botón que pone el widget de un toque, enviada a revisión el 28-11-2026 junto con la ficha nueva y publicada en Google Play el 30-11-2026)
+Fecha: 2026-11-24 · Estado: aceptado (la parte de los datos, publicada; la app 1.1.0, probada por Juanjo en su móvil desde la prueba interna; la 1.1.1, con la gota de la lluvia, enviada a revisión de Google para producción el 24-11-2026 a las 10:50 y retirada sin publicar esa tarde; la 1.1.2, con el 4×2 rehecho, que la sustituye con las mismas notas de la versión, enviada a revisión para producción el 24-11-2026 a las 17:26 y publicada en Google Play el 25-11-2026 a las 8:52; la 1.1.3, con el botón que pone el widget de un toque, enviada a revisión el 28-11-2026 junto con la ficha nueva y publicada en Google Play el 30-11-2026; la 1.1.4, con la tarea programada que lo pone al día, enviada a revisión el 02-12-2026)
 
 ## Contexto
 
@@ -196,6 +196,56 @@ código 5; web 3.242.0):
   pie, que salía dentro de la app, y al nombre propio de la app. Se vio
   probando la app 1.1.3 en un emulador en castellano.
 
+## Cambio del 02-12-2026: que se ponga al día también en los móviles que recortan las actualizaciones
+
+Juanjo: «el widget no se actualiza desde hace dos días. si va a funcionar así
+de mal habrá que quitarlo». El servidor publicaba bien (`giny.json` de hacía
+5 minutos) y el código del widget no había cambiado desde la 1.1.2. En su
+móvil (Honor VKP-NX9, Android 17), mirado por depuración inalámbrica:
+
+- **El Honor cambió la actualización de media hora por una diaria.** En
+  `dumpsys alarm`, la de Android (`APPWIDGET_UPDATE`, 201 veces hasta
+  entonces) dejó de saltar el 30-11-2026 a las 9:37, la misma mañana en que
+  se instaló la 1.1.3, y en su lugar hay una del sistema de Honor
+  (`hihonor.intent.action.APPWIDGET_UPDATE_HONOR`) cada 24 horas con hasta 18
+  de margen.
+- **Ya antes fallaban descargas**: el reintento de los 10 minutos
+  (`GINY_REFRESCA`) había saltado 73 veces, señal de que, con la app
+  congelada en segundo plano, a menudo no tenía red.
+- **Las tareas del JobScheduler de otras apps sí se cumplen** en ese móvil
+  (Telegram, el teclado con WorkManager), cada pocos minutos.
+- Y un defecto propio: el aviso de datos viejos solo sale si el widget se
+  vuelve a pintar, así que, sin actualizaciones, enseñaba los datos viejos
+  como si fueran de ahora.
+
+Se aceptó la propuesta del agente («hazlo»). App 1.1.4 (código 6):
+
+- **Una tarea del JobScheduler** (`GinyFeina`) cada 30 minutos, con 10 de
+  margen para que el sistema la junte con otras, que solo se pone en marcha
+  con red: descarga `giny.json` y vuelve a pintar el widget. Se programa al
+  recibir la actualización de Android (también la que llega al arrancar el
+  móvil o al instalar la versión) y al abrir la app, solo si no lo está ya
+  (volver a programarla reiniciaría la cuenta); se quita al quitar el último
+  widget, junto con el reintento. La actualización de Android se queda como
+  segunda vía. Pide además el permiso de ver el estado de la red
+  (`ACCESS_NETWORK_STATE`, de los que no se preguntan), que Android exige
+  para una tarea con condición de red: sin él, la app se caía al programarla
+  (visto en el emulador). Si el sistema la rechaza, el widget sigue como
+  antes y no se cae.
+- **Al abrir la app**, si hay algún widget puesto, se pone al día
+  (`LauncherActivity.posaAlDiaGiny`).
+- Sin `WorkManager`, que obligaría a añadir una biblioteca al proyecto de
+  Bubblewrap: el JobScheduler de Android basta desde Android 7 (el mínimo de
+  la app).
+
+Validación, en el emulador de Android 15 con el widget puesto: al instalar la
+1.1.4, Android la programa sola (cada 30 minutos, con condición de red);
+forzada con `cmd jobscheduler run -f`, la tarea acaba en menos de un segundo,
+la app descarga unos 10 KB y el widget enseña los datos del momento; al abrir
+la app, otros 10 KB de la app en primer plano. Sin probar: el móvil de Juanjo
+hasta que Google publique la versión (sobre la app de Play no se puede
+instalar una compilada aquí, por la firma), y quitar el último widget.
+
 ## Alternativas descartadas
 
 - **Rehacer en Java la lógica de la tarjeta**: dos programas que dirían cosas
@@ -209,8 +259,10 @@ código 5; web 3.242.0):
 
 ## Riesgos
 
-- Android puede retrasar las actualizaciones con el móvil en reposo; el aviso
-  de datos viejos lo cubre.
+- Android puede retrasar las actualizaciones con el móvil en reposo, y
+  algunos fabricantes las recortan (el Honor de Juanjo, a una al día): por eso
+  la tarea programada desde la 1.1.4. El aviso de datos viejos solo sale
+  cuando el widget se vuelve a pintar.
 - En Android 11 o anterior, sin esquinas redondeadas.
 - Solo en la app de Play: en iPhone o con la web instalada no hay widget.
 - Play revisa la versión nueva: la app pide ahora el permiso de internet (de

@@ -18,9 +18,13 @@ package io.github.meteo_montflorit;
 // La de Bubblewrap, amb un canvi (ADR 0131, 28-11-2026): si el mòbil deixa
 // posar ginys des de l'app, la web s'obre amb «?giny=1» i ofereix el botó
 // que el posa d'un toc (PosaGiny). «bubblewrap update» la torna a escriure a
-// app/src; construeix.sh hi copia aquesta.
+// app/src; construeix.sh hi copia aquesta. I un altre (02-12-2026): en obrir
+// l'app, el giny es posa al dia, per si el mòbil n'ha retallat les
+// actualitzacions.
 
 import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -45,6 +49,22 @@ public class LauncherActivity
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         } else {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        }
+        posaAlDiaGiny();
+    }
+
+    // Si hi ha algun giny a la pantalla d'inici, el posa al dia i s'assegura que la feina que
+    // l'actualitza cada mitja hora està programada (ADR 0131).
+    private void posaAlDiaGiny() {
+        try {
+            Context app = getApplicationContext();
+            int[] ginys = AppWidgetManager.getInstance(app)
+                .getAppWidgetIds(new ComponentName(app, GinyProvider.class));
+            if (ginys == null || ginys.length == 0) return;
+            GinyFeina.programa(app);
+            GinyProvider.descarrega(app, null);
+        } catch (RuntimeException e) {
+            // El giny no ha d'impedir mai que s'obri l'app.
         }
     }
 
