@@ -243,6 +243,17 @@ Con el aviso del 18-10-2026 la R4 sale «Amb incidències». Si Rodalies cambia
 las paradas de una línea, hay que actualizar la lista; un nombre que no esté
 en ella deja el aviso como estaba antes de este cambio.
 
+Cambio del 03-12-2026 (3.243.2, revisor): un pueblo con varias paradas
+seguidas en la línea se reconoce por su nombre solo, como una de ellas
+cualquiera. El aviso «servei de reforç per carretera entre Terrassa i
+Manresa» ponía la R4 «per carretera», porque «Terrassa» (Terrassa Est o
+Terrassa Nord) no se situaba y, con un solo extremo, no se podía descartar.
+El tramo se toma entonces lo más largo posible (de la primera a la última
+parada de los dos extremos), así que solo se descarta si ni así llega a
+Cerdanyola. Los artículos y «Sant» no valen como nombre de pueblo (`«els
+trens»`, «Sant Cugat»). Pruebas: `tests/test_trens.py`
+(`test_carretera_nomes_si_el_tram_passa_per_cerdanyola`).
+
 ## Cambio del 27-11-2026 (3.240.4): «Circulació amb l'oferta habitual»
 
 El revisor vio a las 20:50 (hora de Madrid) la R8 «Amb incidències», y el

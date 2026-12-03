@@ -647,10 +647,16 @@ def revisa(casa_json, avisos_json, moment=None, prova=False, demana_=None, pagin
                              f"{p.get('que', '')}"]
             if lleus:
                 text += ["", f"Y {lleus} leve(s), en el registro."]
-            try:
-                envia("\n".join(text), "fallo")
-            except Exception as ex:
-                fets.append({"error_telegram": str(ex)})
+            # Por avisar-juanjo, como los demás fallos: en el NAS se queda como
+            # parte para el Mochuelo, que intenta arreglarlo antes de que le
+            # llegue a Juanjo (Juanjo, 03-12-2026: «que pase por ti que eres el
+            # mochuelo»). Con su propio asunto, para que no se junte con otro
+            # fallo de la estación ni se cierre cuando aquel se resuelva. Si no
+            # sale, avis_privat lo reintenta.
+            import avis_privat as AP
+            if not AP.envia("\n".join(text), assumpte="meteo-local, revisor", tipus="fallo", qui="Claude",
+                            vigencia_min=12 * 60):
+                fets.append({"error_telegram": "avisar-juanjo no l'ha entregat: a la cua"})
         estat["informats"] = (estat.get("informats") or []) + [
             {"on": p.get("on"), "que": p.get("que"), "hora": H.clau(moment)} for p in problemes]
         # Lo que se recuerda: dos días.

@@ -116,7 +116,8 @@ En el NAS, tras cada publicación y aparte del reloj:
     vecinos;
   - avisa siempre a Juanjo por el bot de los agentes: un mensaje por cada
     corrección, con «Deshacer»; uno por revisión con lo grave y lo medio que
-    hay que arreglar en el código; lo leve, al registro
+    hay que arreglar en el código (desde el 03-12-2026, por `avisar-juanjo`:
+    pasa antes por el agente del NAS; ver al final); lo leve, al registro
     (`registre/revisor.jsonl`, `revisor.py estat`).
 
 ## Alternativas descartadas
@@ -805,3 +806,19 @@ de la gráfica dicen «<0,1» en lugar de «–» o «0» (`plujaSenseXifra`, en
 `web/grafica.js`). Las horas de «Possible pluja» siguen con «–». Prueba:
 `tests/test_web.py`
 (`test_hora_de_pluja_sense_mil_limetres_diu_menys_d_una_decima`).
+
+## Cambio del 03-12-2026 (3.243.2): los fallos de código pasan por el Mochuelo
+
+El mensaje que resume las incoherencias graves y medias que hay que arreglar
+en el código ya no sale por la API del bot, sino por `avisar-juanjo`
+(`avis_privat.envia`, con el tipo «fallo», firmado «Claude» y con el asunto
+«meteo-local, revisor»). En el NAS, `avisar-juanjo` lo retiene como parte de
+la vecindad de Vilamussol (su ADR 0005): pasados unos minutos se lo da al
+agente del NAS, que intenta arreglarlo en el código, y a Juanjo le llega
+después un solo mensaje con lo que haya hecho. Juanjo, 03-12-2026, al ver que
+el de la R4 le había llegado directo: «que pase por ti que eres el mochuelo».
+El asunto propio evita que el parte se junte con otro fallo de la estación o
+se cierre cuando aquel se resuelva. Si `avisar-juanjo` no lo entrega, queda en
+la cola de reintentos (doce horas). Las correcciones y las propuestas, con sus
+botones, siguen saliendo por el bot: son para que Juanjo las vea o decida.
+Prueba: `tests/test_revisor.py` (`test_greu_sense_correccio_en_un_sol_missatge`).

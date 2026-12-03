@@ -159,6 +159,9 @@ class Revisio(unittest.TestCase):
         self.enviats = []
         self.p.append(mock.patch.object(RV, "telegram", side_effect=self.telegram))
         self.p.append(mock.patch.object(RV, "chat_juanjo", return_value="1"))
+        # El resum de fallos va per avisar-juanjo: a les proves, mai de veritat.
+        self.a_juanjo = mock.Mock(return_value=True)
+        self.p.append(mock.patch("avis_privat.envia", self.a_juanjo))
         for x in self.p:
             x.start()
         self.casa = os.path.join(d, "casa.json")
@@ -218,10 +221,14 @@ class Revisio(unittest.TestCase):
               {"gravetat": "mitjana", "on": "Si surts", "que": "bé amb pluja"},
               {"gravetat": "baixa", "on": "taula", "que": "un detall"}]
         self.revisa(ARA, ps)
-        textos = [p["text"] for m, p in self.enviats if m == "sendMessage"]
-        self.assertEqual(len(textos), 1)
-        self.assertIn("4 incoherencia(s)", textos[0])     # amb les dues regles fixes de la fitxa
-        self.assertIn("Y 1 leve(s)", textos[0])
+        envia = self.a_juanjo
+        # Per avisar-juanjo, com els altres fallos (al NAS, un part per al Mochuelo), i no pel bot.
+        self.assertEqual([m for m, p in self.enviats if m == "sendMessage"], [])
+        envia.assert_called_once()
+        text, kw = envia.call_args[0][0], envia.call_args[1]
+        self.assertEqual((kw["tipus"], kw["qui"], kw["assumpte"]), ("fallo", "Claude", "meteo-local, revisor"))
+        self.assertIn("4 incoherencia(s)", text)     # amb les dues regles fixes de la fitxa
+        self.assertIn("Y 1 leve(s)", text)
 
     def test_pagines_de_cada_revisio(self):
         # Juanjo, 26-10-2026: «no debería repasarlas todas?». Les del temps

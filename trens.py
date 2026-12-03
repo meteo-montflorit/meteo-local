@@ -474,11 +474,19 @@ def _norm(text):
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
 
 
+# Primeres paraules que no anomenen cap poble: un article o «Sant» no diuen
+# quina parada és («els trens…», «Sant Cugat»).
+NO_POBLE = {"el", "la", "els", "les", "l", "sant", "santa"}
+
+
 def _noms_parada(parades):
     """Les maneres com un avís pot anomenar cada parada: el nom sencer, sense
     «Barcelona-», «Terrassa Nord» per «Terrassa Estació del Nord», «P.
-    Catalunya» i la primera paraula si cap altra parada de la línia hi comença
-    («Sants», «Cerdanyola» a l'R4)."""
+    Catalunya» i la primera paraula, que és el poble: d'una sola parada
+    («Sants», «Cerdanyola» a l'R4) o de les parades seguides d'un mateix poble
+    («Terrassa» per Terrassa Est i Terrassa Nord; revisor, 03-12-2026: l'R4
+    sortia «per carretera» per un bus «entre Terrassa i Manresa», perquè
+    «Terrassa» sola no se situava)."""
     noms = {}
     sense_bcn = [re.sub(r"^barcelona ", "", _norm(p)) for p in parades]
     primeres = [n.split()[0] for n in sense_bcn]
@@ -486,7 +494,8 @@ def _noms_parada(parades):
         alies = {_norm(parades[i]), n, re.sub(r" estacio del ", " ", n)}
         if n.startswith("placa de "):
             alies |= {"p " + n[9:], "pl " + n[9:], "pca " + n[9:]}
-        if primeres.count(primeres[i]) == 1:
+        poble = [j for j, p in enumerate(primeres) if p == primeres[i]]
+        if primeres[i] not in NO_POBLE and poble == list(range(poble[0], poble[-1] + 1)):
             alies.add(primeres[i])
         for a in alies:
             noms.setdefault(a, set()).add(i)
@@ -513,10 +522,10 @@ def carretera_passa(linia, text):
     noms = _noms_parada(parades)
     trobades, pos = [], 0
     while pos < len(tros):
-        # El nom més llarg que comença aquí, sencer.
+        # El nom més llarg que comença aquí, sencer (un poble, totes les seves parades).
         millor = max((a for a in noms if tros.startswith(" " + a + " ", pos)), key=len, default=None)
-        if millor and len(noms[millor]) == 1:
-            trobades.append(next(iter(noms[millor])))
+        if millor:
+            trobades.append(noms[millor])
             pos += len(millor) + 1
         else:
             pos = tros.find(" ", pos + 1)
@@ -524,7 +533,8 @@ def carretera_passa(linia, text):
                 break
     if len(trobades) < 2 or len(trobades) % 2:
         return True
-    return any(min(a, b) <= propia[0] <= max(a, b) for a, b in zip(trobades[::2], trobades[1::2]))
+    # Si un extrem és un poble amb diverses parades, el tram més llarg que pot ser.
+    return any(min(a | b) <= propia[0] <= max(a | b) for a, b in zip(trobades[::2], trobades[1::2]))
 
 
 def estat_linia(linia, mouen, vist, avisos, ara):

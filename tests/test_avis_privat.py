@@ -64,6 +64,11 @@ class Cua(unittest.TestCase):
         self.assertTrue(AP.envia("Torna", ara=ARA, tipus="resuelto"))
         self.assertEqual(self.rebuts(), ["Temps a Montflorit|fallo|--asunto meteo-local Riera",
                                          "Temps a Montflorit|resuelto|--asunto meteo-local Torna"])
+        # Qui escriu, també a la cua (el revisor firma «Claude»).
+        self.falla(1)
+        self.assertFalse(AP.envia("Incoherència", ara=ARA, tipus="fallo", qui="Claude"))
+        AP.reintenta(ARA + dt.timedelta(minutes=6))
+        self.assertEqual(self.rebuts()[-1], "Claude|fallo|--asunto meteo-local Incoherència")
 
     def test_capcalera_com_la_d_avisar_juanjo(self):
         self.assertTrue(AP.capcalera("decide").startswith("🌦️ #meteo · 🟠 DECIDE\n⚙️ Temps a Montflorit · meteo-local · "))

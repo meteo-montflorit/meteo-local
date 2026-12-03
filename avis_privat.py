@@ -67,14 +67,16 @@ def ara_():
     return H.ara()
 
 
-def _executa(text, assumpte, tipus=""):
-    """True si avisar-juanjo lo ha entregado (código 0)."""
+def _executa(text, assumpte, tipus="", qui=QUI):
+    """True si avisar-juanjo lo ha entregado (código 0). En el NAS, un «fallo»
+    no se entrega a Juanjo sino que queda como parte para el Mochuelo
+    (Vilamussol, ADR 0005): para avisar-juanjo eso también es entregado."""
     try:
-        # Firma el programa, no Claude (Juanjo, 19-10-2026), y el tipo va por la
-        # variable y no con --de y --tipo, que el avisar-juanjo de la reserva
-        # solo entiende --asunto.
+        # Firma el programa, no Claude (Juanjo, 19-10-2026), salvo lo que escribe
+        # una IA (el revisor); y el tipo va por la variable y no con --de y
+        # --tipo, que el avisar-juanjo de la reserva solo entiende --asunto.
         return subprocess.run([ORDRE, "--asunto", assumpte, text], check=False, timeout=120,
-                              env={**os.environ, "AVISAR_AGENTE": QUI, "AVISAR_TIPO": tipus},
+                              env={**os.environ, "AVISAR_AGENTE": qui, "AVISAR_TIPO": tipus},
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -96,16 +98,16 @@ def _desa(llista):
     os.replace(PENDENTS + ".tmp", PENDENTS)
 
 
-def envia(text, assumpte=ASSUMPTE, vigencia_min=VIGENCIA_MIN, ara=None, tipus=""):
+def envia(text, assumpte=ASSUMPTE, vigencia_min=VIGENCIA_MIN, ara=None, tipus="", qui=QUI):
     """Manda el aviso, con su tipo (TIPUS). True si Telegram lo ha aceptado; si
     no, queda apuntado para reintentarlo hasta que caduque."""
-    if _executa(text, assumpte, tipus):
+    if _executa(text, assumpte, tipus, qui):
         return True
     ara = ara or ara_()
     llista = pendents()
     llista.append({"hora": H.clau(ara),
                    "fins": H.clau(ara + dt.timedelta(minutes=vigencia_min)),
-                   "assumpte": assumpte, "tipus": tipus, "text": text})
+                   "assumpte": assumpte, "tipus": tipus, "qui": qui, "text": text})
     _desa(llista)
     return False
 
@@ -121,7 +123,7 @@ def reintenta(ara=None):
     for p in llista:
         if H.llegeix(p["fins"]) < ara:
             caducats.append(p)
-        elif _executa(p["text"], p["assumpte"], p.get("tipus", "")):
+        elif _executa(p["text"], p["assumpte"], p.get("tipus", ""), p.get("qui", QUI)):
             entregats.append(p)
         else:
             queden.append(p)

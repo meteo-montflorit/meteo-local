@@ -386,6 +386,16 @@ class Estat(unittest.TestCase):
         self.assertTrue(T.carretera_passa("R4", "Servei alternatiu per carretera en tot el seu recorregut."))
         self.assertTrue(T.carretera_passa("R7", "Servei per carretera entre Montcada i Reixac-Santa Maria i "
                                                 "Cerdanyola-Universitat."))
+        # Revisor, 03-12-2026: «Terrassa» sola és Terrassa Est o Terrassa Nord; totes dues, lluny de Cerdanyola.
+        self.assertFalse(T.carretera_passa("R4", "Circulació restablerta per ambdues vies després d'un atropellament a "
+                                                 "l'estació de Terrassa Est. S'està gestionant un servei de reforç per "
+                                                 "carretera entre Terrassa i Manresa."))
+        self.assertFalse(T.carretera_passa("R4", "Servicio de refuerzo por carretera entre Terrassa y Manresa."))
+        # Un poble amb diverses parades a l'altra banda de Cerdanyola: el tram hi passa.
+        self.assertTrue(T.carretera_passa("R4", "Servei per carretera entre Montcada i Terrassa."))
+        self.assertTrue(T.carretera_passa("R4", "Servei per carretera entre Sabadell i Montcada."))
+        # Un article o «Sant» no són cap parada: no se sap on és, i com fins ara, sí.
+        self.assertTrue(T.carretera_passa("R4", "Servei per carretera entre Sant Cugat i els trens de Manresa."))
 
 
 if __name__ == "__main__":
