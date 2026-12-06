@@ -81,6 +81,22 @@ tres días, que desaparece al abrir cada una, y no en «Si surts».
   (`comu.detallLinia`). Hasta entonces no estaba porque los autobuses llegaron
   después del bot y nadie la añadió.
 - El muestreo de `calibracio/mostreig_busos.py` sigue en marcha en el NAS.
+- **Sin el horario al día** (desde la 3.243.2): si el horario no se puede
+  bajar y el guardado ya no llega a hoy, se usan del guardado las líneas, los
+  nombres de las paradas y los PDF, que no caducan, para seguir dando las
+  incidencias; las líneas salen sin sentidos ni horas, con `sense_horari`, y
+  la web y /busos dicen que el AMB no deja bajar el horario y que las
+  incidencias sí llegan. El error (`busos: horari: …`) sigue en `errors`, así
+  que la fuente sigue fallando para `fonts_falla` hasta que vuelva el horario.
+  Motivo: desde el 03-12-2026 el AMB responde «401 No autorizado» al ZIP del
+  horario (también la copia diaria de la Mobility Database se quedó en la del
+  02-12), y el 06-12, al caducar el guardado, la web se quedó sin autobuses,
+  también sin las incidencias, que seguían llegando. El tiempo real y los
+  avisos siguen abiertos. El AMB ofrece ahora una API con clave, que se pide
+  con un formulario en su página de datos abiertos; si se consigue, se
+  decidirá aquí cómo usarla. Comprobado con el horario guardado en el NAS y
+  la respuesta real del AMB, y en pantalla en Chromium y Firefox, escritorio
+  y móvil.
 
 ## Evidencia
 

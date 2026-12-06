@@ -766,6 +766,15 @@ class Consultes(unittest.TestCase):
         t = self.ordre("/busos", subs)
         self.assertIn(f"• Pl. de les Banderes: {hm(10)} y {hm(40)}\n", t)
         self.assertIn("→ Hacia Canaletes", t)
+        # Sense l'horari de l'AMB (06-12-2026): les línies i les incidències, sense hores.
+        d["busos"]["sense_horari"] = True
+        for linia in d["busos"]["linies"]:
+            linia["sentits"] = []
+        json.dump(d, open(os.path.join(self.dir.name, "montflorit.json"), "w"))
+        t = self.ordre("/busos", subs)
+        self.assertIn("<b>CV1</b> Canaletes – Flor de Maig\n⚠️", t)
+        self.assertNotIn("→ Hacia", t)
+        self.assertIn("Ahora el AMB no deja descargar el horario de los autobuses", t)
         # Sense dades dels busos.
         d["busos"] = None
         json.dump(d, open(os.path.join(self.dir.name, "montflorit.json"), "w"))

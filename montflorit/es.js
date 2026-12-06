@@ -547,6 +547,7 @@ var IDIOMA = {
     "Horari complet (PDF)": "Horario completo (PDF)",
     "Hora d’arribada estimada, amb dades de l’AMB de les {0}.": "Hora de llegada estimada, con datos del AMB de las {0}.",
     "Hores de l’horari de l’AMB: ara no arriben les del temps real.": "Horas del horario del AMB: ahora no llegan las del tiempo real.",
+    "Ara l’AMB no deixa baixar l’horari dels busos: no es poden donar les hores de pas. Les incidències sí que arriben.": "Ahora el AMB no deja descargar el horario de los autobuses: no se pueden dar las horas de paso. Las incidencias sí llegan.",
     "Amb incidències": "Con incidencias",
     "{0} a les {1}": "{0} a las {1}",
     ", a partir de les {0}.": ", a partir de las {0}.",

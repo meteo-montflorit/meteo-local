@@ -1763,7 +1763,10 @@ function blocBusos(busos, des) {
     parts.push(targeta);
   }
   // Sense el temps real, les hores són les de l'horari: es diu (busos.py).
-  parts.push(element('p', 'bus-nota', busos.temps_real_de
+  // Sense l'horari, no hi ha hores: les incidències i els PDF, sí.
+  parts.push(element('p', 'bus-nota', busos.sense_horari
+    ? T('Ara l’AMB no deixa baixar l’horari dels busos: no es poden donar les hores de pas. Les incidències sí que arriben.')
+    : busos.temps_real_de
     ? T`Hora d’arribada estimada, amb dades de l’AMB de les ${horaCurta(busos.temps_real_de)}.`
     : T('Hores de l’horari de l’AMB: ara no arriben les del temps real.')));
   return parts;

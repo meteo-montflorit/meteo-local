@@ -1400,7 +1400,12 @@ def text_busos_bot(dades, idioma, moment):
         if l.get("horari"):
             files.append(enllac(l["horari"], "Horario completo (PDF)" if es else "Horari complet (PDF)"))
         blocs.append("\n".join(files))
-    if busos.get("temps_real_de"):
+    if busos.get("sense_horari"):
+        peu = ("<i>Ahora el AMB no deja descargar el horario de los autobuses: no se pueden dar las horas de paso. "
+               "Las incidencias sí llegan.</i>" if es
+               else "<i>Ara l'AMB no deixa baixar l'horari dels busos: no es poden donar les hores de pas. "
+               "Les incidències sí que arriben.</i>")
+    elif busos.get("temps_real_de"):
         h = hora_local(busos["temps_real_de"]).strftime("%H:%M")
         peu = (f"<i>Hora de llegada estimada, con datos del AMB de las {h}.</i>" if es
                else f"<i>Hora d'arribada estimada, amb dades de l'AMB de les {h}.</i>")

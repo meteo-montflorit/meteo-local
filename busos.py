@@ -190,9 +190,16 @@ def horari_desat(avui):
         except OSError:
             pass
         return nou
-    except Exception:
+    except Exception as ex:
         if desat and (avui - dt.date.fromisoformat(desat["dia"])).days < DIES_HORARI:
             return desat
+        # Ja no arriba a avui: les línies i les parades (noms, PDF) no caduquen
+        # i serveixen per a les incidències, però sense viatges no hi ha hores.
+        # Des del 03-12-2026 l'AMB respon «401» a l'horari i el 06-12 la web
+        # es va quedar sense busos, també sense les incidències, que sí que
+        # arribaven.
+        if desat and desat.get("rutes"):
+            return {**desat, "viatges": [], "sense_horari": f"{ex}"}
         raise
 
 
@@ -280,10 +287,12 @@ def incidencies(feed, rutes, ara, parades=None):
 
 def calcula(ahora=None):
     """{temps_real_de, incidencies, linies}. Sense temps real, les hores de
-    l'horari (temps_real_de buit); sense avisos, la llista buida i l'error."""
+    l'horari (temps_real_de buit); sense avisos, la llista buida i l'error.
+    Sense horari al dia, les línies sense sentits ni hores, sense_horari i
+    l'error: la font segueix fallant per a fonts_falla."""
     ara = (ahora or H.ara()).timestamp()
     hor = horari_desat(H.dia_local(dt.datetime.fromtimestamp(ara, dt.timezone.utc)))
-    errors = []
+    errors = [f"horari: {hor['sense_horari']}"] if hor.get("sense_horari") else []
     capcalera, real = 0, {}
     try:
         capcalera, real = temps_real(baixa(TEMPS_REAL))
@@ -296,6 +305,10 @@ def calcula(ahora=None):
         errors.append(f"avisos: {ex}")
     res = {"temps_real_de": hora_iso(capcalera) if capcalera else None, "incidencies": incs,
            "linies": linies(hor, real, ara)}
+    if hor.get("sense_horari"):
+        res["sense_horari"] = True
+        for linia in res["linies"]:
+            linia["sentits"] = []
     if errors:
         res["errors"] = errors
     return res

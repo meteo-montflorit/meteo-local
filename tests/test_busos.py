@@ -174,6 +174,38 @@ class HorariDesat(unittest.TestCase):
             finally:
                 BU.CAU, BU.baixa = antic, baixa
 
+    def test_sense_horari_al_dia_les_linies_i_les_incidencies_sense_hores(self):
+        # 06-12-2026: l'AMB responia «401» a l'horari des del 03-12 i la web es
+        # va quedar sense busos, també sense les incidències, que arribaven.
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cau = os.path.join(d, "busos-horari.json")
+            desat = BU.horari(ZIP, [DIA])
+            desat["dia"], desat["format"] = DIA.isoformat(), BU.FORMAT_HORARI
+            with open(cau, "w", encoding="utf-8") as f:
+                json.dump(desat, f)
+            antic, baixa = BU.CAU, BU.baixa
+            BU.CAU = cau
+
+            def baixa_sense_horari(url, *a, **k):
+                if url == BU.HORARI:
+                    raise OSError("HTTP Error 401: Unauthorized")
+                return b""  # temps real i avisos buits
+            BU.baixa = baixa_sense_horari
+            try:
+                tard = dt.datetime.combine(DIA + dt.timedelta(days=BU.DIES_HORARI), dt.time(12), tzinfo=ZoneInfo("Europe/Madrid"))
+                res = BU.calcula(tard)
+                self.assertTrue(res["sense_horari"])
+                self.assertEqual([l["linia"] for l in res["linies"]], [r["linia"] for r in desat["rutes"].values()])
+                self.assertTrue(all(l["sentits"] == [] for l in res["linies"]))
+                self.assertIn("horari: HTTP Error 401: Unauthorized", res["errors"])
+                # Amb l'horari dels dies que cobreix, tot com sempre.
+                res = BU.calcula(dt.datetime.combine(DIA, dt.time(12), tzinfo=ZoneInfo("Europe/Madrid")))
+                self.assertNotIn("sense_horari", res)
+            finally:
+                BU.CAU, BU.baixa = antic, baixa
+
     def test_el_d_avui_amb_el_calcul_d_abans_es_torna_a_fer(self):
         # El 25-10-2026 el desat a les 0 h amb el càlcul anterior a la 3.199.1
         # duia tot el dia els busos sense temps real una hora avançats.
