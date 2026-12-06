@@ -81,7 +81,7 @@ tres días, que desaparece al abrir cada una, y no en «Si surts».
   (`comu.detallLinia`). Hasta entonces no estaba porque los autobuses llegaron
   después del bot y nadie la añadió.
 - El muestreo de `calibracio/mostreig_busos.py` sigue en marcha en el NAS.
-- **Sin el horario al día** (desde la 3.243.2): si el horario no se puede
+- **Sin el horario al día** (desde la 3.243.3): si el horario no se puede
   bajar y el guardado ya no llega a hoy, se usan del guardado las líneas, los
   nombres de las paradas y los PDF, que no caducan, para seguir dando las
   incidencias; las líneas salen sin sentidos ni horas, con `sense_horari`, y
