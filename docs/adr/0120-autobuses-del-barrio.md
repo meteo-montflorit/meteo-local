@@ -88,13 +88,15 @@ tres días, que desaparece al abrir cada una, y no en «Si surts».
   la web y /busos dicen que el AMB no deja bajar el horario y que las
   incidencias sí llegan. El error (`busos: horari: …`) sigue en `errors`, así
   que la fuente sigue fallando para `fonts_falla` hasta que vuelva el horario.
-  Motivo: desde el 03-12-2026 el AMB responde «401 No autorizado» al ZIP del
-  horario (también la copia diaria de la Mobility Database se quedó en la del
-  02-12), y el 06-12, al caducar el guardado, la web se quedó sin autobuses,
-  también sin las incidencias, que seguían llegando. El tiempo real y los
-  avisos siguen abiertos. El AMB ofrece ahora una API con clave, que se pide
-  con un formulario en su página de datos abiertos; si se consigue, se
-  decidirá aquí cómo usarla. Comprobado con el horario guardado en el NAS y
+  Motivo: del 03 al 09-12-2026 el AMB respondió «401 No autorizado» al ZIP
+  del horario (también la copia diaria de la Mobility Database se quedó en la
+  del 02-12), y el 06-12, al caducar el guardado, la web se quedó sin
+  autobuses, también sin las incidencias, que seguían llegando. El tiempo
+  real y los avisos siguieron abiertos. Se escribió al AMB con el formulario
+  de su página de datos abiertos, y el 09-12 contestó que había sido una
+  incidencia, ya resuelta: el ZIP vuelve a bajar sin clave y las horas
+  volvieron solas en la siguiente pasada. Este camino se mantiene para el
+  próximo corte. Comprobado con el horario guardado en el NAS y
   la respuesta real del AMB, y en pantalla en Chromium y Firefox, escritorio
   y móvil.
 
