@@ -58,6 +58,23 @@ class Fonts(unittest.TestCase):
             P.get_reintenta("u", dorm=esperes.append)          # un error de la consulta no es reintenta
         self.assertEqual(esperes, [])
 
+    def test_meteoalarm_es_torna_a_provar(self):
+        # 10-12-2026: Meteoalarm respon 500 unes quantes pasades seguides; es torna a provar com Open-Meteo.
+        import io
+        import urllib.error
+        from unittest import mock
+        respostes = [urllib.error.HTTPError("u", 500, "x", {}, io.BytesIO()), "<feed></feed>"]
+
+        def get(url):
+            r = respostes.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        P.get = get
+        with mock.patch.object(P.time, "sleep") as dorm, mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(P.avisos(), [])
+        self.assertEqual([c.args[0] for c in dorm.call_args_list], [5])
+
 
 if __name__ == "__main__":
     unittest.main()

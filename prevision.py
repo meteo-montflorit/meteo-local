@@ -117,15 +117,16 @@ def transitori(ex):
     return isinstance(ex, (urllib.error.URLError, TimeoutError, ConnectionError))
 
 
-def get_reintenta(url, esperes=ESPERES_REINTENT, dorm=time.sleep):
+def get_reintenta(url, esperes=ESPERES_REINTENT, dorm=None, nom="Open-Meteo"):
     """get() que torna a provar els errors transitoris, esperant `esperes`."""
+    dorm = dorm or time.sleep
     for espera in (*esperes, None):
         try:
             return get(url)
         except Exception as ex:
             if espera is None or not transitori(ex):
                 raise
-            print(f"Open-Meteo: {ex}; es torna a provar d'aquí a {espera} s", file=sys.stderr)
+            print(f"{nom}: {ex}; es torna a provar d'aquí a {espera} s", file=sys.stderr)
             dorm(espera)
 
 
@@ -397,7 +398,9 @@ def tipus_aemet(evento):
 
 def avisos():
     """Avisos de AEMET, del feed de Meteoalarm: todos los tipos desde la 3.88.0."""
-    s = get("https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-spain")
+    # Meteoalarm respon a estones «500 Internal Server Error» (10-12-2026, unes
+    # quantes pasades seguides): es torna a provar com amb Open-Meteo (ADR 0016).
+    s = get_reintenta("https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-spain", nom="Meteoalarm")
     res = []
     for ent in re.findall(r"<entry>.*?</entry>", s, re.S):
         def campo(c, ent=ent):

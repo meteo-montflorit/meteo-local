@@ -62,3 +62,19 @@ pasada sin previsión nueva quedan en el registro del contenedor («Open-Meteo:
 … es torna a provar», «Sense previsió nova»), para medir dentro de unos días
 cuántas veces ha evitado el aviso. Hipótesis por comprobar: la mayoría de
 503 se resuelven en menos de 20 segundos.
+
+## Cambio del 10-12-2026 (3.243.4): también los avisos de AEMET
+
+El 10-12-2026, desde las 12:30, el feed de Meteoalarm (los avisos de AEMET)
+respondió «HTTP Error 500: Internal Server Error» en varias pasadas seguidas,
+y la web se quedó con los avisos de AEMET que ya conocía. A mano, a las 15:40
+y a las 15:47, falló solo 1 de 27 peticiones: el servidor falla a ratos, como
+Open-Meteo. Juanjo aceptó que se reintentara igual («hazlo», tras el parte 17
+de Vilamussol).
+
+`prevision.avisos` pide el feed con `get_reintenta` (mismos tres intentos y
+esperas); los reintentos quedan en el registro del contenedor como
+«Meteoalarm: … es torna a provar». La ficha de cada aviso sigue con un solo
+intento: si falla, el aviso sale sin su texto. Validación:
+`tests/test_casa_fonts.py` (un 500 y después el feed: un reintento a los 5 s).
+Hipótesis por comprobar: que los 500 de Meteoalarm duran menos de 20 segundos.
