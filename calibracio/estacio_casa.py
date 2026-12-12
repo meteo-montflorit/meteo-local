@@ -105,6 +105,11 @@ def muestras_temperatura(lect, prev):
     return res
 
 
+def ajusta_alba(g, residu):
+    """Un coeficiente ridge sobre el error restante al amanecer (ADR 0133)."""
+    return float(g @ residu / (1 + g @ g))
+
+
 def ajusta_temperatura(ms):
     """Pesos con y sin las señales de la estación al prever, y su
     comprobación en semanas no vistas (error medio absoluto, °C)."""
@@ -115,12 +120,19 @@ def ajusta_temperatura(ms):
         err = np.array([m["temperature_2m"] - m["obs"] for m in sel])
         g = np.array([grupo(m["t"]) for m in sel])
         h = np.array([m["antelacio_h"] for m in sel])
+        alba = np.array([A.proximitat_alba(m["t"]) for m in sel]) if not clave else None
         pred = np.zeros(len(err))
         for k in set(g):
             ent = g != k
-            pred[~ent] = x[~ent] @ A.ajustar_ridge(x[ent], err[ent])
+            w = A.ajustar_ridge(x[ent], err[ent])
+            pred[~ent] = x[~ent] @ w
+            if alba is not None:
+                pred[~ent] += alba[~ent] * ajusta_alba(alba[ent], err[ent] - x[ent] @ w)
         resultado[f"rasgos{clave}"] = noms
         resultado[f"w{clave}"] = [round(v, 5) for v in A.ajustar_ridge(x, err).tolist()]
+        if alba is not None:
+            resultado["rasgos"] = [*noms, "alba"]
+            resultado["w"].append(round(ajusta_alba(alba, err - x @ resultado["w"]), 5))
         resultado[f"validacio{clave}"] = {
             "mostres": int(len(err)), "dies": len({m["t"].date() for m in sel}),
             "biaix_model": round(float(err.mean()), 2),

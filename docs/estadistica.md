@@ -351,6 +351,21 @@ modelo menos el error esperado:
 T_{\text{mostrada}} = T_{\text{modelo}} - \mathbf{v}^\top \mathbf{z}
 ```
 
+En el modelo del archivo con estación se descuenta además el error que
+queda al amanecer ([ADR 0133](adr/0133-temperatura-al-amanecer.md)). Si
+$`h`$ es la distancia en horas a la salida del sol y $`r_i`$ la previsión
+ya corregida menos la lectura de la estación, se ajusta un único peso.
+
+```math
+g(h)=\exp[-(h/1.5)^2/2],\qquad
+b=\frac{\sum_i g(h_i)r_i}{1+\sum_i g(h_i)^2},\qquad
+T_{\text{final}}=T_{\text{mostrada}}-b\,g(h).
+```
+
+Con el archivo hasta el 06-10-2026 se descuentan 0,50 °C a la salida del
+sol, 0,40 °C a una hora de distancia y 0,20 °C a dos horas, tanto antes
+como después. El valor varía de forma continua.
+
 La corrección se calcula para cada hora en punto, que es lo que se compara
 con lo medido. Como la temperatura es la de un instante, cada tramo de la
 tabla («de 18 a 19») muestra la media de sus dos extremos, los dos

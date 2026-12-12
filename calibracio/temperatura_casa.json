@@ -14,7 +14,8 @@
   "dia_cos",
   "radiacio",
   "error_ara_3h",
-  "error_ara_24h"
+  "error_ara_24h",
+  "alba"
  ],
  "w": [
   1.39612,
@@ -28,34 +29,35 @@
   0.25081,
   -0.79454,
   0.43603,
-  0.2418
+  0.2418,
+  0.4981
  ],
  "validacio": {
   "mostres": 43099,
   "dies": 364,
   "biaix_model": 0.81,
   "error_model": 1.464,
-  "error_corregit": 1.029,
+  "error_corregit": 1.01,
   "per_antelacio": {
    "1": {
     "model": 1.44,
-    "corregit": 0.76
+    "corregit": 0.75
    },
    "2": {
     "model": 1.44,
-    "corregit": 0.94
+    "corregit": 0.93
    },
    "3": {
     "model": 1.45,
-    "corregit": 1.04
+    "corregit": 1.02
    },
    "6": {
     "model": 1.45,
-    "corregit": 1.14
+    "corregit": 1.12
    },
    "24": {
     "model": 1.54,
-    "corregit": 1.26
+    "corregit": 1.23
    }
   }
  },

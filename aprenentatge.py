@@ -34,6 +34,7 @@ Uso:
 """
 import csv
 import datetime as dt
+from functools import lru_cache
 import glob
 import json
 import math
@@ -45,6 +46,8 @@ import numpy as np
 
 import config as C
 import hora as H
+import lluna
+from tercers import astronomy as Astro
 import prevision as P
 import remostreig as R
 import sol_estacio
@@ -120,6 +123,24 @@ RASGOS_ROSADA = RASGOS_ROSADA_SENSE_ESTACIO + ["error_rosada_ara_3h", "error_ros
 
 # --- Rasgos ------------------------------------------------------------------------
 
+@lru_cache(maxsize=512)
+def sortida_sol(dia):
+    """Sortida del sol a Montflorit, en UTC (ADR 0133)."""
+    inici = dt.datetime.combine(dia, dt.time(), tzinfo=dt.timezone.utc)
+    t = Astro.SearchRiseSet(Astro.Body.Sun, lluna.OBSERVADOR, Astro.Direction.Rise, lluna.temps(inici), 1)
+    return lluna.moment(t) if t is not None else None
+
+
+def proximitat_alba(t):
+    """Pes suau al voltant de la sortida del sol, amb una amplada d'1,5 h."""
+    t = H.utc(t)
+    alba = sortida_sol(t.date())
+    if alba is None:
+        return 0.0
+    hores = (t - alba).total_seconds() / 3600
+    return math.exp(-0.5 * (hores / 1.5) ** 2)
+
+
 def rasgos(d, noms):
     """Vector de rasgos de una hora. d lleva lo que se guarda en el registro:
     la lluvia de cada modelo (pluja_<modelo>), «fins» (hora local en que acaba
@@ -192,6 +213,8 @@ def rasgos(d, noms):
             valors["ecmwf_antelacio"] = valors["ecmwf"] * ant
             valors["quatre_models"] = float(p_ec and sum(plou) == 3)
             valors["nomes_ecmwf"] = float(p_ec and sum(plou) == 0)
+    if "alba" in noms:
+        valors["alba"] = proximitat_alba(fin)
     x = [valors.get(n) for n in noms]
     return None if any(v is None for v in x) else x
 
@@ -276,7 +299,8 @@ def carrega():
         pass
     for clave, carga in (("pluja", modelo_arxiu), ("temperatura", modelo_arxiu_temperatura),
                          ("humitat", modelo_arxiu_humitat)):
-        if not model.get(clave):
+        # La copia diaria del archivo puede ser de una versión anterior.
+        if not model.get(clave) or (clave == "temperatura" and model[clave].get("origen") == "arxiu"):
             try:
                 model[clave] = carga()
             except (OSError, ValueError):

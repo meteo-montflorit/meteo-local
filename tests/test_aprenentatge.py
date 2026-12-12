@@ -672,3 +672,27 @@ class PrimersDies(unittest.TestCase):
         for v in (vh, vt):
             self.assertEqual((v["dies"], v["avaluades"], v["error"], v["seguretat"]), (3, 0, None, None))
             self.assertFalse(A.millora(v))
+
+
+class Alba(unittest.TestCase):
+    def test_pes_solar_i_canvi_horari(self):
+        for dia in (dt.date(2026, 6, 21), dt.date(2026, 12, 21), dt.date(2026, 10, 25)):
+            t = A.sortida_sol(dia)
+            self.assertEqual(t.date(), dia)
+            self.assertEqual(A.proximitat_alba(t), 1)
+            self.assertAlmostEqual(A.proximitat_alba(t - dt.timedelta(minutes=90)), math.exp(-0.5))
+            self.assertEqual(A.proximitat_alba(t.astimezone(A.H.ZONA)), 1)
+        self.assertLess(A.sortida_sol(dt.date(2026, 6, 21)).hour, A.sortida_sol(dt.date(2026, 12, 21)).hour)
+
+    def test_només_arxiu_amb_estacio(self):
+        m = A.modelo_arxiu_temperatura()
+        sense = {**m, "w": m["w"][:-1], "rasgos": m["rasgos"][:-1]}
+        self.assertEqual(m["rasgos"][-1], "alba")
+
+        def canvi(fins, error):
+            d = hora(fins, error_ara=error)
+            return A.temperatura({"temperatura": sense}, d) - A.temperatura({"temperatura": m}, d)
+
+        self.assertAlmostEqual(canvi("2026-12-10T07:00Z", 1), 0.5, delta=0.02)
+        self.assertAlmostEqual(canvi("2026-12-10T18:00Z", 1), 0)
+        self.assertEqual(canvi("2026-12-10T07:00Z", None), 0)
