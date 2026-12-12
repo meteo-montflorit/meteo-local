@@ -187,6 +187,12 @@ Antes de tocar las fuentes (pasado aquí desde la memoria de Claude el
   Sant Cugat, porque Centre no la publica. Una petición por estación y
   pasada (`meteocerdanyola.py`). Si su responsable pide quitarlas, se quitan
   sus entradas de `config.VEINES` y `C.VENT_ARA`.
+- **Los avisos de AEMET llegan por Meteoalarm** (`prevision.py`, canal Atom
+  «legacy» de España). Ese canal ha caído dos veces en diciembre de 2026 (el
+  10, a ratos, y el 12 desde las 21:45, del todo y para todos los países, con
+  error 500), mientras su API JSON (`feeds.meteoalarm.org/api/v1/warnings/feeds-spain`)
+  seguía respondiendo. Cambiar de dirección es decisión de Juanjo: si vuelve a
+  caer, comprobar las dos antes de contestar.
 - **La app de Android** (ADR 0082): en Play Console, preparar la versión de
   producción, subir el paquete, cambiar la ficha y enviarlo a revisión lo hace
   el agente desde el Chrome de Juanjo, donde tiene la sesión abierta (28-11-2026:
