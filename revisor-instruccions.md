@@ -178,6 +178,13 @@ inclúyelas si son reales, explicando por qué.
   El incendio de Collserola a 6,4 km del 28-10-2026 (18:30) se avisó antes de
   que el límite pasara a 5 km (19:01, ADR 0071); compara cada aviso con el
   criterio de su fecha, no con el de ahora.
+- `entorn.incendis_alies` solo dice qué número de actuación tiene cada fila
+  que da Bombers **ahora** (su GlobalID → su número); no enlaza un incendio con
+  otro. Que un incendio avisado deje de constar mientras aparece otro número
+  en `incendis_fora` no es un error: son actuaciones distintas si cambian el
+  número, el GlobalID o el municipio. El de Montcada (1183972, GlobalID
+  f0c933eb…) del 13-12-2026 se cerró bien; el 1184006 (ce84c447…) era otro, en
+  Sant Quirze del Vallès, fuera de la zona (parte 27).
 - La actualización cada 6 minutos es con un aviso **en vigor**, no con uno
   anunciado para más tarde (3.208.1): un aviso que empieza a las 22:00 no la
   activa a las 13:00.
