@@ -18,6 +18,9 @@ var IDIOMA = {
     'El pla està activat per un risc greu per a la població: segueix les indicacions de Protecció Civil.': 'El plan está activado por un riesgo grave para la población: sigue las indicaciones de Protección Civil.',
     'Què vol dir {0}?': '¿Qué quiere decir {0}?',
     'Tanca': 'Cerrar',
+    // Les festes (comu.etapaNadal).
+    'Bones festes!': '¡Felices fiestas!', 'Bon Nadal!': '¡Feliz Navidad!',
+    'Bon any nou!': '¡Feliz año nuevo!', 'Bon dia de Reis!': '¡Feliz día de Reyes!',
     // L'historial de la gràfica (ADR 0124).
     'Historial': 'Historial', 'El que es va mesurar al barri, hora a hora': 'Lo que se midió en el barrio, hora a hora',
     'Darreres 24 h': 'Últimas 24 h', 'Dia anterior': 'Día anterior', 'Dia següent': 'Día siguiente',

@@ -238,6 +238,35 @@ class Web(unittest.TestCase):
         self.assertEqual([f[0] for f in r[1]["fenomens"]], ["calor"])
         self.assertEqual(self.avalua("2026-10-08T22:30:00+02:00", f"resumTrams({json.dumps(hores)}, new Date())", "casa.js", ARNES)[0]["hores"], "fins a les 7 h")
 
+    def test_el_pessebre_de_les_festes(self):
+        # Del 14 de desembre al 7 de gener (Juanjo, 13-12-2026): el naixement la
+        # nit del 24 a les 20:00, els focs el 31 i l'1, els Reis el 5 a les 17:00.
+        def etapa(ara):
+            return self.avalua(ara, "etapaNadal(new Date())")
+        self.assertIsNone(etapa("2026-12-13T23:59:00+01:00"))
+        self.assertIsNone(etapa("2027-01-08T00:00:00+01:00"))
+        # L'estel s'acosta cada dia: lluny el 14, gairebé al portal el 24 i a sobre en néixer.
+        tots = {"naixement": False, "estel": 0, "focs": False, "any": None, "reis": False, "frase": "Bones festes!"}
+        self.assertEqual(etapa("2026-12-14T00:00:00+01:00"), tots)
+        self.assertEqual(etapa("2026-12-19T12:00:00+01:00"), {**tots, "estel": 0.5})
+        self.assertEqual(etapa("2026-12-24T19:59:00+01:00"), {**tots, "estel": 0.95})
+        tots["estel"] = 1
+        self.assertEqual(etapa("2026-12-24T20:00:00+01:00"), {**tots, "naixement": True})
+        self.assertEqual(etapa("2026-12-25T12:00:00+01:00"), {**tots, "naixement": True, "frase": "Bon Nadal!"})
+        # L'any que comença: el 31, el de l'endemà; l'1, el mateix.
+        self.assertEqual(etapa("2026-12-31T12:00:00+01:00"),
+                         {**tots, "naixement": True, "focs": True, "any": 2027, "frase": "Bon any nou!"})
+        self.assertEqual(etapa("2027-01-01T23:00:00+01:00"),
+                         {**tots, "naixement": True, "focs": True, "any": 2027, "frase": "Bon any nou!"})
+        self.assertEqual(etapa("2027-01-05T16:59:00+01:00"), {**tots, "naixement": True})
+        self.assertEqual(etapa("2027-01-05T17:00:00+01:00"), {**tots, "naixement": True, "reis": True})
+        self.assertEqual(etapa("2027-01-06T12:00:00+01:00"),
+                         {**tots, "naixement": True, "reis": True, "frase": "Bon dia de Reis!"})
+        self.assertEqual(etapa("2027-01-07T23:59:00+01:00"), {**tots, "naixement": True, "reis": True})
+        # En hora de Madrid, encara que el moment s'escrigui en UTC.
+        self.assertIsNone(etapa("2026-12-13T22:59:00Z"))
+        self.assertIsNotNone(etapa("2026-12-13T23:00:00Z"))
+
     def test_frase_de_dalt_de_la_portada(self):
         # La conclusió d'«Ara» (ADR 0118): el cel dels dos trams que venen, amb
         # les peces de la taula; el mateix cel, en una sola frase.

@@ -137,3 +137,4 @@ Plantilla: [0000-plantilla.md](0000-plantilla.md). Para crear uno: `nuevo-adr "T
 | [0131](0131-widget-de-android.md) | Widget de Android con la tarjeta de «Ara» | aceptado |
 | [0132](0132-el-tipo-de-cada-aviso-a-juanjo.md) | El tipo de cada aviso a Juanjo | aceptado |
 | [0133](0133-temperatura-al-amanecer.md) | La temperatura al amanecer | aceptado |
+| [0134](0134-belen-de-las-fiestas.md) | Un belén pequeño en las fiestas | aceptado |

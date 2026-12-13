@@ -1880,6 +1880,157 @@ sistemaFosc.addEventListener('change', (e) => {
   if (segueixSistema()) aplicaFosc(e.matches, false);
 });
 
+// --- Les festes (ADR 0134; Juanjo, 13-12-2026: «solo un detalle no un gran
+// despliegue»). Del 14 de desembre al 7 de gener, al costat del títol, un
+// pessebre petit que creix: l'avet i l'estel, que surt petit i lluny, cap a
+// l'orient, i s'acosta cada dia fins a quedar sobre el portal la nit del 24
+// (Juanjo, 13-12-2026: «me parece muy bien tu idea»); aquella nit, a les
+// 20:00, el naixement sota l'estel; el 31 i l'1, focs al cel, i el 5 a les 17:00, quan
+// comencen les cavalcades, arriben els Reis. A la portada, la felicitació
+// davant de la frase de sota el títol. Res de neu: en una web del temps es
+// podria llegir com una previsió. Cada any igual, en hora de Madrid.
+function etapaNadal(ara = new Date()) {
+  const p = partsHora(ara);
+  const desembre = p.mes === 12 && p.dia >= 14;
+  const gener = p.mes === 1 && p.dia <= 7;
+  if (!desembre && !gener) return null;
+  const minuts = p.hora * 60 + p.minut;
+  const focs = (desembre && p.dia === 31) || (gener && p.dia === 1);
+  let frase = T('Bones festes!');
+  if (desembre && p.dia === 25) frase = T('Bon Nadal!');
+  else if (focs) frase = T('Bon any nou!');
+  else if (gener && p.dia === 6) frase = T('Bon dia de Reis!');
+  const naixement = gener || p.dia > 24 || (p.dia === 24 && minuts >= 20 * 60);
+  // Quant ha fet l'estel del camí (0, el 14; 1, sobre el portal), dia a dia.
+  let estel = 1;
+  if (!naixement) estel = p.dia < 24 ? (p.dia - 14) / 10 : 0.95;
+  // L'any que comença, entre els focs (Juanjo, 13-12-2026: «no deberia aparecer 2027?»).
+  return {
+    naixement,
+    estel,
+    focs,
+    any: focs ? (desembre ? p.any + 1 : p.any) : null,
+    reis: gener && (p.dia > 5 || (p.dia === 5 && minuts >= 17 * 60)),
+    frase,
+  };
+}
+
+// Un rei que camina cap al portal (a l'esquerra), amb la corona i el regal.
+// Cadascun diferent: l'alçada, el mantell (cua, la que s'arrossega darrere)
+// i la corona.
+function reiNadal(x, cap, cua, corona, regal) {
+  const c = (dx, dy) => `${(x + dx).toFixed(1)} ${(cap + dy).toFixed(1)}`;
+  const peus = 45.5 - cap;
+  return `<circle cx="${x}" cy="${cap}" r="2.3"/>`
+    + `<path d="M${c(-2.3, 2.6)} Q${c(0, 1.8)} ${c(2.5, 2.6)} L${c(3.6 + cua * 0.4, peus - 4)} L${c(4 + cua, peus)} L${c(-4, peus)} Z"/>`
+    + `<path class="nadal-linia" d="M${c(-1.2, 5)} L${c(-4, 6.4)}"/>`
+    + `<path class="nadal-or" d="${corona(x, cap)}"/>`
+    + `<path class="nadal-or" d="${regal(x - 5.4, cap + 6.6)}"/>`;
+}
+const CORONES_NADAL = [
+  (x, y) => `M${x - 2.2} ${y - 1.6} l.3 -2.8 l.9 1.6 l1 -2.1 l1 2.1 l.9 -1.6 l.3 2.8 Z`,
+  (x, y) => `M${x - 2.1} ${y - 1.6} l0 -2 l1.05 1 l1.05 -2.2 l1.05 2.2 l1.05 -1 l0 2 Z`,
+  (x, y) => `M${x - 2.3} ${y - 1.4} q2.3 -3.6 4.6 0 Z M${x - .5} ${y - 3.6} h1 v-1.4 h-1 Z`,
+];
+const REGALS_NADAL = [
+  (x, y) => `M${x} ${y} h2.6 v2.6 h-2.6 Z`,
+  (x, y) => `M${x + 0.2} ${y + 2.6} h2.2 l.3 -2 q-1.4 -1.2 -2.8 0 Z`,
+  (x, y) => `M${x} ${y + 0.6} h2.6 v2 h-2.6 Z M${x + 0.5} ${y + 0.6} l.8 -1 l.8 1 Z`,
+];
+
+// Un castell de focs: raigs al voltant d'un punt.
+function focNadal(cx, cy, r, classe) {
+  let d = '';
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i * Math.PI) / 4 + 0.2;
+    d += `M${(cx + Math.cos(a) * r * 0.4).toFixed(1)} ${(cy + Math.sin(a) * r * 0.4).toFixed(1)}`
+      + ` L${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)} `;
+  }
+  return `<path class="nadal-foc ${classe}" d="${d}"/><circle class="nadal-foc-punt ${classe}" cx="${cx}" cy="${cy}" r=".9"/>`;
+}
+
+function dibuixNadal(e) {
+  const ample = 140;
+  let s = `<svg viewBox="0 0 ${ample} 48" aria-hidden="true" focusable="false">`
+    + '<defs><linearGradient id="nadal-cua" x1="0" x2="1" y1="0" y2="0">'
+    + '<stop offset="0" stop-color="var(--nadal-or)" stop-opacity=".85"/>'
+    + '<stop offset="1" stop-color="var(--nadal-or)" stop-opacity="0"/></linearGradient></defs>'
+    + `<path class="nadal-terra" d="M1 45.5 H${ample - 1}"/>`
+    // L'avet, amb boles.
+    + '<path class="nadal-avet" d="M16 5 L22.5 15 H19 L25.5 25 H21.5 L29 37 H3 L10.5 25 H6.5 L13 15 H9.5 Z"/>'
+    + '<rect class="nadal-tronc" x="14" y="37" width="4" height="8.5"/>'
+    + '<g class="nadal-bola"><circle cx="17.5" cy="13" r="1.1"/><circle cx="13" cy="20" r="1.4"/>'
+    + '<circle cx="20" cy="29" r="1.4"/><circle cx="11" cy="33" r="1.4"/></g>';
+  if (e.focs) {
+    s += focNadal(36, 8, 5, 'nadal-foc-1') + focNadal(58, 6, 4, 'nadal-foc-2')
+      + `<text class="nadal-any" x="47" y="21" text-anchor="middle">${e.any}</text>`;
+  }
+  // L'estel, amb la cua cap a l'orient, d'on ve i d'on vénen els Reis: més
+  // petit com més lluny.
+  const x = (112 - 42 * e.estel).toFixed(1);
+  const y = (6 + 3 * e.estel).toFixed(1);
+  const mida = (0.6 + 0.4 * e.estel).toFixed(2);
+  s += `<g transform="translate(${x} ${y}) scale(${mida}) translate(-70 -9)">`
+    + '<path fill="url(#nadal-cua)" d="M72.5 7.4 L97 2.6 L73.2 10.4 Z"/>'
+    + '<circle class="nadal-halo" cx="70" cy="9" r="7"/>'
+    + '<path class="nadal-or" d="M70 4 L71.23 7.3 L74.76 7.45 L72 9.65 L72.94 13.05 L70 11.1 L67.06 13.05 L68 9.65 L65.24 7.45 L68.77 7.3 Z"/>'
+    + '</g>';
+  if (e.naixement) {
+    s += '<ellipse class="nadal-halo" cx="70" cy="40" rx="10" ry="6.5"/>'
+      + '<g class="nadal-figures">'
+      // El portal.
+      + '<path d="M44.5 26.5 L70 16.5 L95.5 26.5 L95.5 28.8 L70 19 L44.5 28.8 Z"/>'
+      + '<rect x="49" y="27.5" width="2.6" height="18"/><rect x="88.4" y="27.5" width="2.6" height="18"/>'
+      // Maria, agenollada i amb el vel; el nen a la menjadora; Josep, dret amb el bastó.
+      + '<path d="M57.3 31.2 Q57.6 28.3 60.2 28.4 Q62.8 28.6 62.9 31.6 L63.6 34.6 L65.6 36.6 L64.2 37.6 Q66.2 42.5 65.6 45.5 L55.2 45.5 Q55 39.5 57.3 31.2 Z"/>'
+      + '<path d="M65 40.4 H75.6 L74.2 43 H66.4 Z"/><path class="nadal-linia" d="M66.8 42.8 L65.8 45.5 M73.8 42.8 L74.8 45.5"/>'
+      + '<ellipse cx="71" cy="39.4" rx="3.2" ry="1.5"/><circle cx="67.8" cy="38.9" r="1.4"/>'
+      + '<circle cx="80" cy="27.8" r="2.5"/><path d="M77.4 30.8 Q80 29.6 82.6 30.8 L84.1 45.5 H76 Z"/>'
+      + '<path class="nadal-linia" d="M82.3 33.6 L85 33.2 M85.2 24.6 V45.5"/>'
+      + '</g>';
+  }
+  if (e.reis) {
+    s += '<g class="nadal-figures">'
+      + reiNadal(103.5, 27.4, 1.5, CORONES_NADAL[0], REGALS_NADAL[0])
+      + reiNadal(116, 25.6, 4, CORONES_NADAL[1], REGALS_NADAL[1])
+      + reiNadal(130, 28.4, 0.5, CORONES_NADAL[2], REGALS_NADAL[2])
+      + '</g>';
+  }
+  return `${s}</svg>`;
+}
+
+let NADAL_ARA = '';
+function posaNadal() {
+  const titol = document.querySelectorAll('.cap h1')[0];
+  if (!titol) return;
+  const e = etapaNadal();
+  const clau = e ? JSON.stringify(e) : '';
+  if (clau === NADAL_ARA) return;
+  NADAL_ARA = clau;
+  for (const vell of document.querySelectorAll('.nadal, .nadal-frase')) vell.remove();
+  if (!e) return;
+  // El dibuix és decoratiu; la felicitació, en text: a l'ordinador només per
+  // als lectors de pantalla (i en passar el ratolí), al mòbil al costat del dibuix.
+  const dibuix = element('span', 'nadal');
+  dibuix.title = e.frase;
+  dibuix.innerHTML = dibuixNadal(e);
+  dibuix.append(element('span', 'nadal-text', e.frase));
+  titol.after(dibuix);
+  const ruta = document.querySelectorAll('.cap .ruta')[0];
+  if (ruta && document.querySelectorAll('script[src$="casa.js"]').length) {
+    ruta.prepend(element('span', 'nadal-frase', `${e.frase} `));
+  }
+}
+// Quan la pàgina ja és sencera: la portada es reconeix pel seu script, que va després.
+// Es mira cada minut, per si canvia amb la pàgina oberta.
+function iniciaNadal() {
+  if (!document.querySelectorAll('.cap h1')[0]) return;
+  posaNadal();
+  setInterval(posaNadal, 60000);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciaNadal);
+else iniciaNadal();
+
 // Visor d'imatges: a l'ordinador, una imatge enllaçada amb la classe «amplia»
 // s'obre a sobre de la pàgina, tan gran com hi càpiga, amb una X per tancar
 // (també Esc o un clic fora). Al mòbil s'obre sola, on es pot ampliar

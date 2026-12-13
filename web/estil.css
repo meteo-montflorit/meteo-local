@@ -129,6 +129,42 @@ a { color: var(--enllac); }
 .cap h1 { grid-column: 1; grid-row: 1; }
 .cap .ruta { grid-column: 1 / -1; grid-row: 2; }
 .cap-botons { grid-column: 2; grid-row: 1; }
+/* El pessebre de les festes (comu.posaNadal). A l'ordinador, entre el títol i
+   els botons, i s'encongeix si no hi cap; al mòbil, on la capçalera no té lloc,
+   en una franja a sota, més petit i amb la felicitació escrita. Les figures, del
+   color del text; l'estel i les corones, daurats. */
+.nadal { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: .5rem; color: var(--text);
+  --nadal-or: #b7791f; --nadal-verd: #2f7d4a; --nadal-tronc: #7a4a24; --nadal-bola: #c0392b;
+  --nadal-foc-1: #d9480f; --nadal-foc-2: #1d4ed8; }
+:root[data-theme="dark"] .nadal { --nadal-or: #f2c14e; --nadal-verd: #5fb37a; --nadal-tronc: #b07a4f;
+  --nadal-bola: #ff7a6b; --nadal-foc-1: #ff8a4c; --nadal-foc-2: #7fb0ff; }
+.nadal svg { display: block; flex: none; height: 3.1rem; width: auto; max-width: 100%; }
+.nadal-text { color: var(--suau); }
+@media (min-width: 40.01rem) {
+  .cap:has(.nadal) { grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto; }
+  .cap:has(.nadal) .cap-botons { grid-column: 3; }
+  .nadal { grid-column: 2; grid-row: 1; justify-self: start; }
+  .nadal svg { flex: 0 1 auto; }
+  .nadal-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 40rem) {
+  .nadal { grid-column: 1 / -1; grid-row: 2; margin-top: .3rem; }
+  .nadal svg { height: 2.5rem; }
+}
+.nadal-avet { fill: var(--nadal-verd); }
+.nadal-tronc { fill: var(--nadal-tronc); }
+.nadal-bola { fill: var(--nadal-bola); }
+.nadal-or { fill: var(--nadal-or); }
+.nadal-halo { fill: var(--nadal-or); opacity: .2; }
+.nadal-figures { fill: currentColor; }
+.nadal-linia { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+.nadal-terra { fill: none; stroke: currentColor; stroke-width: .8; opacity: .3; }
+.nadal-any { fill: var(--nadal-or); font: 800 8.5px Figtree, system-ui, sans-serif; letter-spacing: .2px; }
+.nadal-foc { fill: none; stroke-width: 1.1; stroke-linecap: round; }
+.nadal-foc.nadal-foc-1 { stroke: var(--nadal-foc-1); }
+.nadal-foc.nadal-foc-2 { stroke: var(--nadal-foc-2); }
+.nadal-foc-punt.nadal-foc-1 { fill: var(--nadal-foc-1); }
+.nadal-foc-punt.nadal-foc-2 { fill: var(--nadal-foc-2); }
 /* El menú ⋮ (comu.menuMes), al mòbil i a l'ordinador (des de la 3.165.0): al
    costat del títol, compartir, la campana i ⋮; la resta (l'ajuda,
    «Fiabilitat», l'idioma i el tema), a dins. Abans la botonera anava en una fila
