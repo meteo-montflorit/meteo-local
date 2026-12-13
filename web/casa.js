@@ -543,7 +543,8 @@ function estatPortada(dades) {
 // La previsió de 7 dies, sota la gràfica (ADR 0122; Juanjo, 23-10-2026: «la
 // previsión de los proximos 6 días… del cielo, temperatura y lluvia»). Avui i
 // demà, de la previsió de la pàgina, perquè diguin el mateix que la gràfica i
-// els trams: la màxima i la mínima del dia (avui, amb el que ja s'ha mesurat),
+// els trams: la màxima i la mínima del dia (avui, amb el que ja s'ha mesurat,
+// per hores com l'historial),
 // els núvols de 7 a 21 h, la probabilitat més alta de les seves hores i la
 // pluja esperada (ADR 0103). La resta, d'ECMWF corregit amb l'estació
 // (setmana.py), amb la probabilitat de l'ensemble.
@@ -551,8 +552,17 @@ function diaDeLaPagina(hores, mesurada, iso, ara, lectura = null) {
   const files = (hores || []).filter((f) => f.hora.slice(0, 10) === iso && new Date(f.fins) > ara);
   if (!files.length) return null;
   const temps = files.map(tempZona).filter((v) => v != null);
+  // El mesurat, per hores com l'historial, la gràfica i la previsió: la
+  // mitjana de la lectura del principi i la del final de cada hora ja acabada
+  // (historial.temperatura_tram). Amb les lectures en punt soles, «Ara» deia
+  // «mín. 2°» (2,1 a les 2 h) i l'historial, «Mínima: 2 °C» per la mitjana
+  // de 2,3: un altre dia podien arrodonir diferent (13-12-2026).
+  const perMoment = new Map(Object.entries(mesurada || {}).filter(([, v]) => v != null)
+    .map(([clau, v]) => [llegeixHora(clau).getTime(), v]));
   for (const [clau, v] of Object.entries(mesurada || {})) {
-    if (clau.slice(0, 10) === iso && llegeixHora(clau) <= ara && v != null) temps.push(v);
+    if (clau.slice(0, 10) !== iso || v == null) continue;
+    const fi = llegeixHora(clau).getTime() + 3600e3;
+    if (fi <= ara.getTime() && perMoment.has(fi)) temps.push((v + perMoment.get(fi)) / 2);
   }
   // La lectura d'«Ara», la de cada actualització: el registre només té les
   // hores en punt, i un màxim entre dues hores no hi sortia, mentre «Ara» el

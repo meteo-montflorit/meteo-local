@@ -44,7 +44,15 @@ comparar.
   cifras de la columna de ese día en la previsión de 7 días
   (`diaDeLaPagina`, ADR 0122): lo medido desde las 0 h, la lectura de ahora y
   la previsión del resto, así que a primera hora la mínima es la de la
-  madrugada ya medida. Desde las 18 h, las de mañana, como la comparación.
+  madrugada ya medida. Desde la 3.244.1, lo medido va por horas, como el
+  historial, la gráfica, la previsión y la comparación con ayer: la media de
+  la lectura del principio y la del final de cada hora ya acabada
+  (`historial.temperatura_tram`). Antes eran las lecturas en punto solas, y
+  el 13-12-2026 «Ara» decía «mín. 2°» por los 2,1 °C de las 2 h mientras el
+  historial daba la mínima de la media más baja, 2,3 °C: aquel día las dos
+  redondeaban a 2, pero otro podían dar 2 y 3. La lectura de ahora sigue
+  contando (23-10-2026), así que mientras dura la hora la cifra puede ser la
+  de un momento, y queda la de la hora cuando acaba. Desde las 18 h, las de mañana, como la comparación.
   Sin la estación (la reserva), la máxima y la mínima solas, de la previsión.
   En el rojo y el azul de siempre, con el tono según el cielo: los del tema
   oscuro (`#fca5a5`, `#93c5fd`) sobre los cielos oscuros y los del tema claro
@@ -120,6 +128,10 @@ de hoy («semblant a la d'avui»).
   14 h»), contra las mismas horas de ayer.
 - En los días de cambio de hora, las horas se emparejan por la hora del
   reloj, no por el instante.
+- En las horas de sol directo sobre el termómetro, lo medido de la tarjeta
+  lleva la temperatura esperada según las vecinas (ADR 0081) y el historial
+  no cuenta esas horas en su máxima: en un día así las dos máximas aún
+  pueden diferir.
 
 ## Validación
 

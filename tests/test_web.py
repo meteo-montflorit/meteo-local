@@ -535,7 +535,7 @@ class Web(unittest.TestCase):
         def fila(dia, h, t):
             return {"hora": f"2026-10-{dia}T{h:02d}:00", "fins": f"2026-10-{dia}T{h + 1:02d}:00", "temperatura": t}
         hores = [fila(10, h, 14.0 + h % 7) for h in range(9, 24)] + [fila(11, h, 11.0 + h % 5) for h in range(0, 22)]
-        mes = {f"2026-10-09T{h:02d}:00": 15.0 for h in range(0, 24)} | {f"2026-10-10T{h:02d}:00": 16.0 - (h == 6) * 9 for h in range(0, 10)}
+        mes = {f"2026-10-09T{h:02d}:00": 15.0 for h in range(0, 24)} | {f"2026-10-10T{h:02d}:00": 16.0 - (h in (5, 6)) * 9 for h in range(0, 10)}
         casa = {"hora": "2026-10-10T09:25+02:00", "temperatura": 21.4}
         dom = ("const nou = (t) => ({ tag: t, fills: [], className: '', setAttribute() {}, addEventListener() {},"
                " classList: Object.assign([], { add() {}, remove() {} }), dataset: {}, style: { setProperty() {} },"
@@ -548,8 +548,15 @@ class Web(unittest.TestCase):
         def linia(ara, m=mes):
             return self.avalua(ara, dom + f"const l = liniaDia({json.dumps(casa)}, {json.dumps(hores)}, {json.dumps(m)}, new Date());"
                                     " l && [l.textContent, cerca(l, 'temp-max').textContent, cerca(l, 'temp-min').textContent]")
-        # La mínima, la de la matinada mesurada (7°); la màxima, la lectura d'ara (21,4).
+        # La mínima, la de la matinada mesurada (7°, de 5 a 6 h); la màxima, la lectura d'ara (21,4).
         self.assertEqual(linia("2026-10-10T09:30:00+02:00"), ["Avui: màx.\u00a021°, mín.\u00a07°5° més que ahir", "màx.\u00a021°", "mín.\u00a07°"])
+        # El mesurat va per hores, com l'historial (13-12-2026): la mitjana de les lectures del principi i
+        # del final de cada hora. Una sola lectura de 7° entre dues de 16° fa 11,5 a les dues hores.
+        sola = {k: (7.0 if k.endswith("T06:00") else 16.0 if k.startswith("2026-10-10") else v) for k, v in mes.items()}
+        self.assertEqual(linia("2026-10-10T09:30:00+02:00", sola)[2], "mín.\u00a012°")
+        # L'hora que encara no ha acabat no compta pel mesurat: la lectura de les 9 h, sense la de les 10 h, no.
+        tard = {**mes, "2026-10-10T09:00": 3.0}
+        self.assertEqual(linia("2026-10-10T09:30:00+02:00", tard)[2], "mín.\u00a07°")
         dia = self.avalua("2026-10-10T09:30:00+02:00", f"diaDeLaPagina({json.dumps(hores)}, {json.dumps(mes)}, '2026-10-10', new Date(), 21.4)")
         self.assertEqual((round(dia["max"]), round(dia["min"])), (21, 7))
         # Des de les 18 h, les de demà, com la comparació.
@@ -564,13 +571,13 @@ class Web(unittest.TestCase):
                     "probabilitat": p, "pluja_mm": mm, "nuvols": 10, "codi": 3}
         hores = [fila(23, h, 15.0 + (h == 15) * 5) for h in range(9, 24)] \
             + [fila(24, h, 12.0, 0.6 if h == 12 else 0.0, 2.0 if h == 12 else 0.0) for h in range(0, 21)]
-        mesurada = {"2026-10-23T06:00": 9.0, "2026-10-23T08:00": 11.0}
+        mesurada = {"2026-10-23T06:00": 9.0, "2026-10-23T07:00": 9.0, "2026-10-23T08:00": 11.0}
         setmana = [{"dia": f"2026-10-{d}", "max": 30.0, "min": 1.0, "nuvols": 90, "codi": 3, "probabilitat": p, "pluja_mm": 3.0}
                    for d, p in zip(range(22, 30), (0, 0, 0, 0.6, 0.3, 0.1, 0, 0))]
         dades = {"hores": hores, "temperatura_mesurada": mesurada, "setmana": setmana}
         r = self.avalua("2026-10-23T09:30:00+02:00", f"diesSetmana({json.dumps(dades)}, new Date())"
                         ".map((d) => [d.dia, d.max, d.min, d.pluja, celDia(d)[1]])")
-        self.assertEqual(r[0], ["2026-10-23", 20, 9, None, "i-sun"])          # amb la mínima ja mesurada
+        self.assertEqual(r[0], ["2026-10-23", 20, 9, None, "i-sun"])          # amb la mínima ja mesurada, de 6 a 7 h
         # La lectura d'«Ara», també: un màxim entre dues hores en punt (Juanjo, 23-10-2026).
         amb_ara = {**dades, "ara_casa": {"hora": "2026-10-23T09:20+02:00", "temperatura": 8.4, "dif_alta": 1.0}}
         r2 = self.avalua("2026-10-23T09:30:00+02:00", f"diesSetmana({json.dumps(amb_ara)}, new Date())[0].min")
@@ -587,7 +594,7 @@ class Web(unittest.TestCase):
         for f in hores:
             f["dif_alta"] = 2.0
         setmana[3].update(max_alta=32.0, min_alta=2.5)
-        dades = {"hores": hores, "temperatura_mesurada": mesurada, "temperatura_mesurada_alta": {"2026-10-23T06:00": 10.5},
+        dades = {"hores": hores, "temperatura_mesurada": mesurada, "temperatura_mesurada_alta": {"2026-10-23T06:00": 10.5, "2026-10-23T07:00": 10.5},
                  "setmana": setmana}
         r = self.avalua("2026-10-23T09:30:00+02:00", f"ZONA = 'alta'; diesSetmana({json.dumps(dades)}, new Date())"
                         ".map((d) => [d.max, d.min])")
