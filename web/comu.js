@@ -1946,7 +1946,8 @@ function focNadal(cx, cy, r, classe) {
     d += `M${(cx + Math.cos(a) * r * 0.4).toFixed(1)} ${(cy + Math.sin(a) * r * 0.4).toFixed(1)}`
       + ` L${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)} `;
   }
-  return `<path class="nadal-foc ${classe}" d="${d}"/><circle class="nadal-foc-punt ${classe}" cx="${cx}" cy="${cy}" r=".9"/>`;
+  return `<g class="nadal-esclat ${classe}"><path class="nadal-foc ${classe}" d="${d}"/>`
+    + `<circle class="nadal-foc-punt ${classe}" cx="${cx}" cy="${cy}" r=".9"/></g>`;
 }
 
 function dibuixNadal(e) {
@@ -1972,23 +1973,35 @@ function dibuixNadal(e) {
   const mida = (0.6 + 0.4 * e.estel).toFixed(2);
   s += `<g transform="translate(${x} ${y}) scale(${mida}) translate(-70 -9)">`
     + '<path fill="url(#nadal-cua)" d="M72.5 7.4 L97 2.6 L73.2 10.4 Z"/>'
-    + '<circle class="nadal-halo" cx="70" cy="9" r="7"/>'
-    + '<path class="nadal-or" d="M70 4 L71.23 7.3 L74.76 7.45 L72 9.65 L72.94 13.05 L70 11.1 L67.06 13.05 L68 9.65 L65.24 7.45 L68.77 7.3 Z"/>'
+    + '<circle class="nadal-halo nadal-titila-halo" cx="70" cy="9" r="7"/>'
+    + '<path class="nadal-or nadal-titila" d="M70 4 L71.23 7.3 L74.76 7.45 L72 9.65 L72.94 13.05 L70 11.1 L67.06 13.05 L68 9.65 L65.24 7.45 L68.77 7.3 Z"/>'
     + '</g>';
+  // El portal, des del primer dia, com als pessebres de casa: el bou i la mula
+  // al fons (més tènues, perquè no es confonguin amb les figures de davant) i
+  // la menjadora amb palla; la nit del 24 hi arriben Maria, Josep i el nen.
+  if (e.naixement) s += '<ellipse class="nadal-halo" cx="70" cy="40" rx="10" ry="6.5"/>';
+  s += '<g class="nadal-figures">'
+    + '<path d="M44.5 26.5 L70 16.5 L95.5 26.5 L95.5 28.8 L70 19 L44.5 28.8 Z"/>'
+    + '<rect x="49" y="27.5" width="2.6" height="18"/><rect x="88.4" y="27.5" width="2.6" height="18"/>'
+    + '<g class="nadal-animals">'
+    // La mula, ajaguda, amb el cap cap a la menjadora i les orelles llargues.
+    + '<path d="M55.5 45.5 Q55 39.6 60.5 39 Q63 38.6 64 36.2 L65.4 33.4 Q66.6 32.2 68 33.6 L70.8 37 Q71.2 38.3 69.8 38.2 L66.8 36.8 Q66.2 40.4 67.4 45.5 Z"/>'
+    + '<path d="M65 33.8 Q62.8 31.2 63 28.6 Q64.8 30.4 65.8 33 Z M66.3 33.2 Q65.6 30.3 66.6 28 Q67.6 30.6 67.3 33 Z"/>'
+    // El bou, ajagut a l'altra banda, amb les banyes.
+    + '<path d="M85.4 45.5 Q86.4 38.8 80.6 38.4 Q78 38.2 77 36.6 L76.4 34.6 Q75.4 33.6 73.6 34.4 L72.2 36.6 Q71.8 38.2 73.4 38.4 L75 38 Q75.4 41 73.6 45.5 Z"/>'
+    + '<path class="nadal-linia" d="M73.8 34.4 Q72.4 33.6 72.4 32 M76.4 34.4 Q77.8 33.6 77.8 32"/>'
+    + '</g>'
+    // La menjadora, amb la palla.
+    + '<path d="M65 40.4 H75.6 L74.2 43 H66.4 Z"/><path class="nadal-linia" d="M66.8 42.8 L65.8 45.5 M73.8 42.8 L74.8 45.5"/>'
+    + '<path class="nadal-palla" d="M66.2 40.4 L67.4 38.9 M68.6 40.4 L68.9 38.6 M71 40.4 L70.4 38.7 M73.4 40.4 L74.4 39"/>';
   if (e.naixement) {
-    s += '<ellipse class="nadal-halo" cx="70" cy="40" rx="10" ry="6.5"/>'
-      + '<g class="nadal-figures">'
-      // El portal.
-      + '<path d="M44.5 26.5 L70 16.5 L95.5 26.5 L95.5 28.8 L70 19 L44.5 28.8 Z"/>'
-      + '<rect x="49" y="27.5" width="2.6" height="18"/><rect x="88.4" y="27.5" width="2.6" height="18"/>'
-      // Maria, agenollada i amb el vel; el nen a la menjadora; Josep, dret amb el bastó.
-      + '<path d="M57.3 31.2 Q57.6 28.3 60.2 28.4 Q62.8 28.6 62.9 31.6 L63.6 34.6 L65.6 36.6 L64.2 37.6 Q66.2 42.5 65.6 45.5 L55.2 45.5 Q55 39.5 57.3 31.2 Z"/>'
-      + '<path d="M65 40.4 H75.6 L74.2 43 H66.4 Z"/><path class="nadal-linia" d="M66.8 42.8 L65.8 45.5 M73.8 42.8 L74.8 45.5"/>'
+    // Maria, agenollada i amb el vel; el nen a la menjadora; Josep, dret amb el bastó.
+    s += '<path d="M57.3 31.2 Q57.6 28.3 60.2 28.4 Q62.8 28.6 62.9 31.6 L63.6 34.6 L65.6 36.6 L64.2 37.6 Q66.2 42.5 65.6 45.5 L55.2 45.5 Q55 39.5 57.3 31.2 Z"/>'
       + '<ellipse cx="71" cy="39.4" rx="3.2" ry="1.5"/><circle cx="67.8" cy="38.9" r="1.4"/>'
       + '<circle cx="80" cy="27.8" r="2.5"/><path d="M77.4 30.8 Q80 29.6 82.6 30.8 L84.1 45.5 H76 Z"/>'
-      + '<path class="nadal-linia" d="M82.3 33.6 L85 33.2 M85.2 24.6 V45.5"/>'
-      + '</g>';
+      + '<path class="nadal-linia" d="M82.3 33.6 L85 33.2 M85.2 24.6 V45.5"/>';
   }
+  s += '</g>';
   if (e.reis) {
     s += '<g class="nadal-figures">'
       + reiNadal(103.5, 27.4, 1.5, CORONES_NADAL[0], REGALS_NADAL[0])

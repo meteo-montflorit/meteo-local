@@ -1,6 +1,6 @@
 # 134. Un belén pequeño en las fiestas
 
-13-12-2026 · Aceptado · 3.245.0
+13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0)
 
 ## Contexto
 
@@ -15,14 +15,22 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - Del **14 de diciembre al 7 de enero**, cada año, en hora de Madrid
   (`comu.etapaNadal`), en la cabecera de todas las páginas, un dibujo que
   crece (`comu.dibuixNadal`):
-  - hasta el 24 a las 20:00, el abeto y la estrella con la cola hacia
+  - desde el **primer día**, el abeto y el portal con el buey y la mula
+    echados al fondo y el pesebre con paja, vacío, como en los belenes de
+    casa, donde el niño se pone en Nochebuena. Al principio solo estaban el
+    abeto y la estrella, y Juanjo vio la cabecera «desangelada hasta que no
+    aparezca el belén» (14-12-2026); el portal desde el 14 fue la propuesta
+    del agente, que aprobó. El buey y la mula van más tenues que las demás
+    figuras, porque son del mismo color y, si no, se confundirían con María y
+    José cuando llegan;
+  - hasta el 24 a las 20:00, la estrella con la cola hacia
     oriente, de donde vienen los Reyes. La estrella sale el 14 pequeña y
     lejos, por ese lado, y se acerca un poco cada día hasta quedar sobre el
     portal la noche del 24 (idea del agente, que Juanjo aprobó: «me parece
     muy bien tu idea»). En los belenes de casa la estrella está desde el
     primer día; en el relato, guía hacia el portal: así cuenta las dos cosas;
-  - desde el **24 a las 20:00** (la cena de Nochebuena), el portal con María,
-    José y el niño en el pesebre, que se queda hasta el final;
+  - desde el **24 a las 20:00** (la cena de Nochebuena), María, José y el
+    niño en el pesebre, que se quedan hasta el final;
   - el **31 y el 1**, además, fuegos artificiales y, entre ellos, el año que
     empieza en dorado (el 31, el siguiente; el 1, el mismo), como pidió
     Juanjo («no deberia aparecer 2027?»);
@@ -38,6 +46,12 @@ tarde, los Reyes; con las felicitaciones propuestas.
   botones ocupan todo el ancho), así que va en una franja debajo, más pequeño
   y con la felicitación escrita al lado: unos 45 píxeles más de cabecera esas
   semanas.
+- **Que no esté quieto** (Juanjo, 14-12-2026: «la estrella podria ser
+  titilante y los fuegos de año nuevo. no digo que sea una pelicula sino
+  solamente que no se vea estatico»): la estrella titila (se encoge y se
+  apaga un poco cada 2,2 segundos, con su halo) y los dos fuegos estallan por
+  turnos, cada 2,4 segundos. Lo demás, quieto. Con «reducir el movimiento»
+  en el sistema (`prefers-reduced-motion`), nada se mueve.
 - Las figuras, del color del texto (oscuras en el tema claro, blancas en el
   oscuro); la estrella, las coronas y los regalos, dorados. La página lo mira
   cada minuto, así que cambia aunque esté abierta.
@@ -47,6 +61,9 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - **Nieve que cae, guirnaldas o cambiar el dibujo de «Ara»**: en una web del
   tiempo, unos copos se pueden leer como una previsión de nieve, y el dibujo
   de «Ara» tiene que decir siempre el cielo de verdad.
+- **Que los Reyes se acerquen día a día desde Navidad**, como se hace en
+  muchas casas: cambiaba lo ya decidido, que lleguen el 5 por la tarde.
+- **El caganer**: a ese tamaño no se distinguiría.
 - **Solo los tres días señalados**: Juanjo prefirió todo el periodo.
 - **Iconos sueltos (abeto, corona)**: a 20 píxeles no se distinguiría el
   nacimiento de los Reyes.
@@ -61,7 +78,12 @@ tarde, los Reyes; con las felicitaciones propuestas.
 
 ## Validación
 
-Capturas de los seis momentos y del recorrido de la estrella (14, 17, 20, 23
+3.246.0: capturas del 14, el 20, la noche del 24, el 31 y el 6, en claro y
+en oscuro, en ordenador y en móvil de 360 px, y del dibujo ampliado; el
+movimiento, con capturas cada medio segundo. Todas las páginas en Chromium,
+Firefox y WebKit, en móvil, tableta y ordenador.
+
+3.245.0: capturas de los seis momentos y del recorrido de la estrella (14, 17, 20, 23
 y 24) con el reloj fijado (Playwright, `clock`), en
 claro y en oscuro, en ordenador y en móvil de 360 px; todas las páginas en
 Chromium, Firefox y WebKit, en móvil, tableta y ordenador, sin errores ni

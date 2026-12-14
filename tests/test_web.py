@@ -263,6 +263,18 @@ class Web(unittest.TestCase):
         self.assertEqual(etapa("2027-01-06T12:00:00+01:00"),
                          {**tots, "naixement": True, "reis": True, "frase": "Bon dia de Reis!"})
         self.assertEqual(etapa("2027-01-07T23:59:00+01:00"), {**tots, "naixement": True, "reis": True})
+        # El portal, amb el bou, la mula i la menjadora buida, des del primer
+        # dia; Maria, Josep i el nen, des de la nit del 24.
+        def dibuix(ara):
+            return self.avalua(ara, "dibuixNadal(etapaNadal(new Date()))")
+        primer = dibuix("2026-12-14T00:00:00+01:00")
+        self.assertIn("nadal-animals", primer)
+        self.assertIn("nadal-palla", primer)
+        self.assertNotIn('cx="67.8"', primer)
+        self.assertIn('cx="67.8"', dibuix("2026-12-24T20:00:00+01:00"))
+        # L'estel titil·la i els focs esclaten (amb moviment reduït, quiets: estil.css).
+        self.assertIn("nadal-titila", primer)
+        self.assertIn("nadal-esclat", dibuix("2026-12-31T12:00:00+01:00"))
         # En hora de Madrid, encara que el moment s'escrigui en UTC.
         self.assertIsNone(etapa("2026-12-13T22:59:00Z"))
         self.assertIsNotNone(etapa("2026-12-13T23:00:00Z"))

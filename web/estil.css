@@ -165,6 +165,21 @@ a { color: var(--enllac); }
 .nadal-foc.nadal-foc-2 { stroke: var(--nadal-foc-2); }
 .nadal-foc-punt.nadal-foc-1 { fill: var(--nadal-foc-1); }
 .nadal-foc-punt.nadal-foc-2 { fill: var(--nadal-foc-2); }
+.nadal-animals { opacity: .5; }
+.nadal-palla { fill: none; stroke: var(--nadal-or); stroke-width: .7; stroke-linecap: round; }
+/* Que no sigui quiet (Juanjo, 14-12-2026: «no digo que sea una pelicula sino
+   solamente que no se vea estatico»): l'estel titil·la i els focs esclaten. */
+@media (prefers-reduced-motion: no-preference) {
+  .nadal-titila, .nadal-titila-halo, .nadal-esclat { transform-box: fill-box; transform-origin: center; }
+  .nadal-titila { animation: nadal-titila 2.2s ease-in-out infinite; }
+  .nadal-titila-halo { animation: nadal-halo 2.2s ease-in-out infinite; }
+  .nadal-esclat { animation: nadal-esclat 2.4s ease-out infinite both; }
+  .nadal-esclat.nadal-foc-2 { animation-delay: -1.2s; }
+}
+@keyframes nadal-titila { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .45; } }
+@keyframes nadal-halo { 0%, 100% { transform: scale(1.25); opacity: .35; } 50% { transform: scale(.7); opacity: .05; } }
+@keyframes nadal-esclat { 0% { transform: scale(.15); opacity: 0; } 12% { opacity: 1; } 55% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.12); opacity: 0; } }
 /* El menú ⋮ (comu.menuMes), al mòbil i a l'ordinador (des de la 3.165.0): al
    costat del títol, compartir, la campana i ⋮; la resta (l'ajuda,
    «Fiabilitat», l'idioma i el tema), a dins. Abans la botonera anava en una fila
