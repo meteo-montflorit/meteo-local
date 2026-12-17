@@ -116,6 +116,15 @@ function pintaAra(dades) {
   estat.append(element('strong', null, titol), ' ', radar
     ? T`${qui} han caigut ${coma(mm3)} mm en 3 hores i ${coma(mm6)} en 6 (fins a les ${fins}), i el radar en preveu uns ${radar} més fins d’aquí a una hora.`
     : T`${qui} han caigut ${coma(mm3)} mm en 3 hores i ${coma(mm6)} en 6 (fins a les ${fins}).`);
+  // Amb pluja per sota de l'avís, la conclusió: les dades soles es deixaven a
+  // la interpretació del veí (Juanjo, 17-12-2026: «faltaría una conclusión»).
+  // Per avall, perquè 34,6 no digui «uns 35» al costat de «comença a 35».
+  if (niv === 'registre') {
+    const index = Math.floor(r.index || 0);
+    estat.append(' ', element('strong', null, T('Ara no hi ha risc de desbordament:')), ' ', radar && index > mm3
+      ? T`amb el radar s’arriba a uns ${index} mm, i l’avís d’atenció comença a 35.`
+      : T('l’avís d’atenció comença a 35 mm en 3 hores.'));
+  }
   const frases = [];
   if (r.radar_1h != null && !radar) {
     // Amb menys d'1 mm també es diu: l'índex el suma, i «no hi veu pluja» al

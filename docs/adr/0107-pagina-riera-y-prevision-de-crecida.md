@@ -149,3 +149,24 @@ revisión con todas las páginas). Juanjo: «arregla los fallos».
 - **Validación**: `probar-web` en Firefox móvil y Chromium de escritorio en
   oscuro con los datos de las 17:09, y axe-core sin infracciones en «Riera»,
   «Perill» y la portada.
+
+## Cambio del 17-12-2026 (3.247.0): «Ara» dice qué significan los datos
+
+- **Contexto**: con 20,1 mm en 3 horas y unos 5 más previstos por el radar,
+  «Ara» decía «Plou a la conca» y las cifras, sin decir si eran mucho o poco
+  para la riera. Juanjo: «faltaría una conclusión… para no dejarlo a la
+  interpretación del usuario».
+- **Decisión**: en el nivel de registro (amarillo, por debajo del aviso), la
+  línea acaba con «**Ara no hi ha risc de desbordament:** l'avís d'atenció
+  comença a 35 mm en 3 hores.». Si el radar suma algo al índice (`index`
+  mayor que lo medido en 3 horas), lo dice: «amb el radar s'arriba a uns 27
+  mm, i l'avís d'atenció comença a 35.». La cifra es el mismo índice que
+  decide el aviso, redondeado hacia abajo para que 34,6 no se lea «uns 35»
+  junto a «comença a 35». El índice no es lo medido más lo del radar: es el
+  peor momento de la hora siguiente, y la lluvia que sale de la ventana de 3
+  horas se resta; por eso, con 20,1 mm y 3 del radar a las 17:19, el índice
+  era 20,1 y la frase no da cifra. En preaviso, atención y peligro el título
+  ya es la conclusión y no cambia nada.
+- **Validación**: `probar-web` en Chromium, Firefox y WebKit móvil, claro y
+  oscuro, en catalán y castellano, con los datos publicados a las 17:27 y con
+  una copia con índice 27,4.
