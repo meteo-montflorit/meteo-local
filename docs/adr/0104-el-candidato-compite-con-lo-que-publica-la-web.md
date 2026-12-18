@@ -69,15 +69,25 @@ La temperatura ya comparaba bien: `valida_temperatura` usa
   un día. La comprobación en periodos posteriores es el punto 3 del informe
   (avance temporal), pendiente.
 
-## Pendiente
+## Hecho después
 
-- Hallazgo 1 del informe: una sola regla de mejora para todo el programa
-  (remuestreo por bloques de días en lugar del 5 %).
-- Hallazgo 3: validación con avance temporal y episodios que no crucen el
-  límite de una semana.
-- El candidato local no lleva la lluvia de ECMWF entre sus señales
-  (`RASGOS_PROPIS`) y compite con un modelo que sí la usa en la mitad de las
-  horas: una variante propia con ECMWF es posible, sin decidir.
+- Hallazgo 1 del informe, la regla de mejora: ADR 0105. Hallazgo 3, la
+  validación con avance temporal: ADR 0106.
+- **Sin variante propia con ECMWF** (comprobación del 18-12-2026). El
+  candidato local no lleva la lluvia de ECMWF entre sus señales
+  (`RASGOS_PROPIS`) y compite con un modelo que sí la usa. Con el registro
+  del NAS del 05-10 al 17-12-2026 (74 días, 61 horas de lluvia), copiado a la
+  carpeta de trabajo de la sesión y con la validación del ADR 0106, en las
+  horas con ECMWF (60 días evaluados, 44 horas de lluvia): Brier de lo que
+  publica la web, 0,0150; del modelo propio, 0,0188; del propio con
+  `RASGOS_ECMWF`, 0,0189. ECMWF no mejora el propio (gana al base en el 40 %
+  de los remuestreos por días) y los dos pierden con la web (2,6 %). Lo mismo
+  con ECMWF añadido a las variantes de Sant Cugat, de las vecinas y de los
+  avisos (41 %, 40 % y 4 % frente al base; 2 %, 3 % y 0,5 % frente a la
+  web). La web ya usa ECMWF a través del modelo del archivo
+  (`pluja_casa_ecmwf.json`), ajustado con dos años: el registro propio no le
+  añade nada con esa señal. No se programa; se puede volver a medir si el
+  modelo propio llega a ganar a la web.
 
 ## Validación
 

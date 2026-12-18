@@ -83,10 +83,27 @@ bueno de sobra (−16 %). El radar, con un 19 % menos de error, gana en el
   más fieles a la duración de un episodio, pero exigirían definir episodios
   en series con huecos y dejarían el cielo y los avisos con otro bloque. Si
   algún día un episodio largo cruza días, el remuestreo por días lo contará
-  como dos bloques parecidos: la seguridad saldrá algo alta. Queda como
-  hipótesis a revisar con los primeros episodios de varios días.
+  como dos bloques parecidos: la seguridad saldrá algo alta. Era una
+  hipótesis, comprobada el 18-12-2026 (abajo): no se cumple.
 - **Un intervalo de confianza del error** en vez de la proporción de
   remuestreos: dice lo mismo con más cifras que explicar.
+
+## Comprobación de los episodios de varios días (18-12-2026)
+
+Con el registro del NAS del 05-10 al 17-12-2026 (74 días, 61 horas de
+lluvia), con la validación del ADR 0106, se repitió la seguridad de la
+probabilidad de lluvia (modelo propio y sus variantes, frente a la web y
+frente al base) con otros bloques: los días unidos por un mismo episodio
+como un solo bloque (solo cruzaron la medianoche los del 3-4/11 y el
+11-12/11) y bloques fijos de 2 y de 3 días. La seguridad cambia 4 puntos como
+mucho y no siempre hacia arriba. Con los días unidos por episodio, los
+bloques de un día dan frente a la web la misma seguridad o menos (0 frente a
+0 en el modelo propio; 2,6 % frente a 6,9 % con ECMWF), y frente al base,
+entre 0,3 puntos más y 3 menos (vecinas, 58,0 % frente a 58,2 %; con ECMWF,
+39,5 % frente a 42,7 %); con bloques de 2 o 3 días sale a veces algo más
+baja y a veces algo más alta. Ninguna comparación está
+cerca del 95 %, así que el bloque no cambia ninguna decisión. Se mantiene el
+día como bloque.
 
 ## Pendiente
 
