@@ -5,7 +5,7 @@ Este repositorio calcula y publica «Temps a Montflorit»
 (medios, ropa, consejos y trenes para quien sale). Lugares, horario, fuentes y
 umbrales: [README.md](README.md), `config.py` y `docs/adr/`. La página del
 trayecto «Moto o cotxe?» y su agente con IA se retiraron el 07-10-2026 (ADR
-0030): su dirección redirige a «Si surts».
+0030): su dirección redirige a la portada.
 
 Al preguntar por el tiempo, ejecuta `python3 casa.py --json /tmp/casa.json`
 y **mira el radar en imagen**, no solo los números. Si falla alguna fuente,

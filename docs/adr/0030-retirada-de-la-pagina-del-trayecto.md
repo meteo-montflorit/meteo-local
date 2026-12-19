@@ -15,9 +15,11 @@ Montflorit, «por lo tanto ya no usará IA».
 
 - **Redirecciones** (desde el 07-10-2026, en el repositorio
   `jjdeharo/jjdeharo.github.io`, ADR 0035; antes, `redireccions/` en la rama
-  `gh-pages` de este repositorio): `index.html` (trayecto) y `sortir.html` llevan a
-  <https://meteo-montflorit.github.io/sortir.html>; `casa.html` y cualquier
-  otra dirección, a <https://meteo-montflorit.github.io/>; `fonts.html`, a sus
+  `gh-pages` de este repositorio): `sortir.html` lleva a
+  <https://meteo-montflorit.github.io/sortir.html>; `index.html` (trayecto;
+  hasta el 19-12-2026 llevaba a «Si surts», y Juanjo pidió que fuera a la
+  portada), `casa.html` y cualquier otra dirección, a
+  <https://meteo-montflorit.github.io/>; `fonts.html`, a sus
   créditos. Con `meta refresh`, `location.replace` y `link rel="canonical"`.
   Quitan el service worker antiguo y su magatzem, solo los de esta web, y
   `sw.js` se sustituye por uno que hace lo mismo y se da de baja.
