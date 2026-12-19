@@ -822,3 +822,17 @@ se cierre cuando aquel se resuelva. Si `avisar-juanjo` no lo entrega, queda en
 la cola de reintentos (doce horas). Las correcciones y las propuestas, con sus
 botones, siguen saliendo por el bot: son para que Juanjo las vea o decida.
 Prueba: `tests/test_revisor.py` (`test_greu_sense_correccio_en_un_sol_missatge`).
+
+## Cambio del 19-12-2026 (3.247.1): la mínima del resumen de mañana, con la madrugada
+
+**Hallazgo leve del revisor del 18-12-2026, real.** El resumen de mañana del
+bot decía «Temperatura: entre 6 °C i 16 °C» y la fila del mismo día en
+«Previsió de 7 dies», «mín. 5°». La mínima, 5,3 °C, era a las 0 h, y el resumen
+solo miraba desde las 6 h. Ahora la temperatura cuenta todas las horas previstas
+de mañana, la madrugada incluida, como la fila de los 7 días. La lluvia, la
+ropa y la comparación con hoy siguen con las horas de día. Prueba:
+`tests/test_bot.py` (`test_resum_de_dema_compta_la_matinada_en_la_temperatura`).
+
+El otro hallazgo leve del mismo día, una hora de «Possible pluja» con un 28 %
+y «–» en los milímetros, es una falsa alarma (3.240.3); se ha aclarado en
+`revisor-instruccions.md`.

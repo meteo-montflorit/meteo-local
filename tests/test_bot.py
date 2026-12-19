@@ -264,6 +264,19 @@ class Resum(unittest.TestCase):
         # Demà no: com els trens, és l'estat d'ara.
         self.assertNotIn("Busos", B.resum(d, "ca", ARA, dema=True))
 
+    def test_resum_de_dema_compta_la_matinada_en_la_temperatura(self):
+        # La mínima de demà queia a les 0 h (5,3 °C): el resum deia «entre 6 °C» i la
+        # previsió de 7 dies, 5° (revisor, 18-12-2026; ADR 0101).
+        d = dades(ARA)
+        base = dt.datetime(2026, 10, 7, 18)
+        temps = [4.0] * 6 + [5.3, 5.6, 6.0, 6.1, 6.2, 6.2] + [6.4, 9.0, 12.0, 16.2] + [11.0] * 11
+        d["hores"] = [{"hora": (base + dt.timedelta(hours=i)).isoformat(timespec="minutes"),
+                       "fins": (base + dt.timedelta(hours=i + 1)).isoformat(timespec="minutes"),
+                       "temperatura": x, "probabilitat": 0.0, "pluja_mm": 0} for i, x in enumerate(temps)]
+        # Els 4 °C d'aquesta nit, abans de mitjanit, són d'avui i no compten.
+        self.assertIn("Temperatura: entre 5 °C i 16 °C", B.resum(d, "ca", ARA, dema=True))
+        self.assertIn("Temperatura: entre 5 °C y 16 °C", B.resum(d, "es", ARA, dema=True))
+
     def test_ara_amb_l_estacio_particular_i_fins_a_mitjanit(self):
         # La temperatura d'ara, de l'estació particular; la pluja, de qualsevol.
         d = dades()

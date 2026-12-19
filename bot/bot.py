@@ -1145,7 +1145,11 @@ def resum(dades, idioma, moment, dema=False, avui=False, telegram=False):
         if franges(nit):    # la noche, solo si se espera lluvia
             linies.append(amb_icona(emoji_pluja(nit), ("Esta noche: " if idioma == "es" else "Aquesta nit: ")
                                     + text_franges(franges(nit), idioma) + "."))
-        linies.append(text_temperatura(dia, idioma, "Temperatura", compara_resum(dades, dia), "avui"))
+        # De les 24 hores, la matinada inclosa, com la fila «Demà» de la previsió
+        # de 7 dies: amb la mínima a les 0 h deia «entre 6 °C» i la portada, 5°
+        # (revisor, 18-12-2026; ADR 0101).
+        linies.append(text_temperatura([f for f in hores if hora(f).date() == dema], idioma, "Temperatura",
+                                       compara_resum(dades, dia), "avui"))
         linies.append(text_pluja(dia, idioma, avis=[f for f in nit + dia if hora(f).date() == dema],
                                   de_dia=bool(franges(nit))))
         roba = text_roba(dia, idioma)

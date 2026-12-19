@@ -239,6 +239,9 @@ inclúyelas si son reales, explicando por qué.
   decir «Pluja feble» con un 97 % y casi ningún milímetro: desde la 3.240.3,
   la cifra sale como «<0,1» (en la tabla y en el detalle de la gráfica), no
   como «–». No es una contradicción; sí lo sería «Pluja…» con «–» o «0 mm».
+  Eso vale solo para las horas de lluvia, del 50 % o más: las de «Possible
+  pluja» (del 20 al 49 %) con menos de 0,1 mm llevan «–» a propósito, también
+  con la marca † (falsa alarma del 18-12-2026, con un 28 %).
 - En «Busos», el AMB puede publicar varios avisos a la vez para la misma
   línea, por desvíos distintos: el 14-11-2026 la CV1 tenía «…sense afectació
   a parades…» (un desvío) y «…afectant parades…» (otro, que anulaba tres
