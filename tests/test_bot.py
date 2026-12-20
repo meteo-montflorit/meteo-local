@@ -1753,6 +1753,22 @@ class FraseCel(unittest.TestCase):
         files = self.hores("2026-10-23", 13, 21, lambda h: 20, lambda h: 10)
         self.assertTrue(B.frase_cel(files, "ca", avui).startswith("Aquesta tarda,"))
 
+    def test_l_avis_que_segueix_l_endema_diu_quan_acaba(self):
+        # «fins a les 00:00» d'un avís que durava fins a les 13 h de l'endemà, mentre la
+        # portada i «Perill» ho deien bé (revisor, 19-12-2026; ADR 0101).
+        nit = dt.datetime(2026, 12, 19, 23, 4)
+        avui, dema = nit.date(), dt.date(2026, 12, 20)
+        h = lambda fr, dia, idioma, seg=(): B.hores_dia(fr, dia, nit, idioma, seg)
+        self.assertEqual(h([(19, 24)], avui, "ca", [(0, 13)]), "fins demà a les 13:00")
+        self.assertEqual(h([(19, 24)], avui, "es", [(0, 13)]), "hasta mañana a las 13:00")
+        self.assertEqual(h([(19, 24)], avui, "ca", [(0, 24)]), "fins demà a les 24:00")
+        self.assertEqual(h([(19, 24)], avui, "ca", [(7, 13)]), "fins a les 00:00")
+        self.assertEqual(h([(19, 24)], avui, "ca"), "fins a les 00:00")
+        self.assertEqual(h([(12, 24)], dema, "ca", [(0, 6)]), "de 12:00 a 06:00 de l'endemà")
+        self.assertEqual(h([(12, 24)], dema, "es", [(0, 6)]), "de 12:00 a 06:00 del día siguiente")
+        mati = nit.replace(hour=9)
+        self.assertEqual(B.hores_dia([(12, 24)], avui, mati, "ca", [(0, 6)]), "de 12:00 a 06:00 de demà")
+
     def test_mateixos_llindars_de_sensacio_que_la_web(self):
         # La frase del resum (bot i «Consultes») i la de dalt d'«Ara» (casa.js)
         # diuen el mateix: la 3.209.0 va canviar només la web i el revisor va

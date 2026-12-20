@@ -1047,13 +1047,25 @@ TIPUS_AEMET_ES = {"pluja": "lluvia", "tempestes": "tormentas", "inundacions": "i
 TIPUS_PERILL = ("pla", "meteocat", "aemet", "riera", "incendi", "alfa", "propi")
 
 
-def hores_dia(franges, dia, moment, idioma):
-    """[[12, 24]] → «de 12:00 a 00:00»; avui, si ja ha començat, «fins a les 00:00»."""
+def hores_dia(franges, dia, moment, idioma, endema=()):
+    """[[12, 24]] → «de 12:00 a 00:00»; avui, si ja ha començat, «fins a les 00:00».
+    Si l'endemà continua des de les 0 h (`endema`, les seves franges), diu quan
+    acaba de debò: «fins demà a les 13:00» (revisor, 19-12-2026)."""
     es = idioma == "es"
+    avui = dia == moment.date()
+    segueix = max((b for a, b in endema if a == 0), default=None)
     parts = []
     for a, b in franges:
         fi = f"{b % 24:02d}:00"
-        if dia == moment.date() and a <= moment.hour:
+        ja = avui and a <= moment.hour
+        if b == 24 and segueix:
+            fi = f"{segueix:02d}:00"
+            if ja:
+                parts.append(f"hasta mañana a las {fi}" if es else f"fins demà a les {fi}")
+            else:
+                de_quan = ("de mañana" if es else "de demà") if avui else ("del día siguiente" if es else "de l'endemà")
+                parts.append(f"de {a:02d}:00 a {fi} {de_quan}")
+        elif ja:
             parts.append(f"hasta las {fi}" if es else f"fins a les {fi}")
         else:
             parts.append(f"de {a:02d}:00 a {fi}")
@@ -1079,8 +1091,9 @@ def linies_perill_dia(dades, idioma, dia, moment):
     for f in (dades.get("smp") or {}).get("fenomens") or []:
         franges = f["dies"].get(dia.isoformat())
         if franges:
-            res.append(amb_icona(CERCLE.get(f["nivell"]),
-                                 html.escape(f"{f[idioma]} {hores_dia(franges, dia, moment, idioma)}.", quote=False)))
+            endema = f["dies"].get((dia + dt.timedelta(days=1)).isoformat()) or ()
+            quan = hores_dia(franges, dia, moment, idioma, endema)
+            res.append(amb_icona(CERCLE.get(f["nivell"]), html.escape(f"{f[idioma]} {quan}.", quote=False)))
     res += [html.escape(x, quote=False) for x in text_avisos_aemet(dades, idioma, dia, moment)]
     if avui:
         res += [amb_icona(CERCLE.get(r.get("nivell")), html.escape(r[idioma].rstrip(".") + ".", quote=False))

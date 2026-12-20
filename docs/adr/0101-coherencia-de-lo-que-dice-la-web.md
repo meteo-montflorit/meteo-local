@@ -836,3 +836,13 @@ ropa y la comparación con hoy siguen con las horas de día. Prueba:
 El otro hallazgo leve del mismo día, una hora de «Possible pluja» con un 28 %
 y «–» en los milímetros, es una falsa alarma (3.240.3); se ha aclarado en
 `revisor-instruccions.md`.
+
+## Cambio del 20-12-2026 (3.247.2): hasta cuándo dura un aviso que sigue al día siguiente
+
+**Hallazgo leve del revisor del 19-12-2026, real.** El resumen de hoy decía
+«avís de perill moderat per vent … fins a les 00:00», y el aviso seguía hasta
+las 13 h del día siguiente, como decían la portada y «Perill». El resumen
+cortaba la franja al acabar el día. Ahora, si el aviso llega a medianoche y
+continúa desde las 0 h, dice cuándo acaba de verdad: «fins demà a les 13:00», o
+«de 12:00 a 06:00 de l'endemà» en el resumen de mañana. Prueba:
+`tests/test_bot.py` (`test_l_avis_que_segueix_l_endema_diu_quan_acaba`).
