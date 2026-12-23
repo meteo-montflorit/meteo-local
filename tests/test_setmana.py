@@ -6,7 +6,9 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import historial as HI  # noqa: E402
 import setmana as S  # noqa: E402
+from calibracio import setmana_pluja as SP  # noqa: E402
 
 AVUI = dt.date(2026, 10, 23)
 
@@ -98,6 +100,34 @@ class Dies(unittest.TestCase):
         temps, t = hores(dies, lambda d, h: 15.0)
         res = S.dies(AVUI, {"time": temps, "temperature_2m": t}, {"time": []}, {})
         self.assertNotIn("probabilitat", res[0])
+
+
+class PlujaMesurada(unittest.TestCase):
+    """calibracio/setmana_pluja.py: si un dia va ploure i la correcció de la probabilitat."""
+
+    def dia(self, casa=None, veines=None):
+        hores = [fins for _, fins in HI.hores_del_dia(AVUI)]
+        registre = {h: {"pluja_mm": 0.0} for h in hores}
+        mesures = [{**registre, **{hores[i]: {"pluja_mm": mm} for i, mm in (m or {}).items()}}
+                   for m in (casa, *(veines or [None, None]))]
+        return [SP.dia_mullat(AVUI, mesures[0], [], {"ICERDA18": mesures[1], "ICERDA28": mesures[2]}, sencer)
+                for sencer in (False, True)]
+
+    def test_plou_sec_i_no_se_sap(self):
+        self.assertEqual(self.dia(), [False, False])
+        self.assertEqual(self.dia(casa={5: 0.3}), [True, True])
+        # Una veïna sola: no se sap; amb el total del dia, sec.
+        self.assertEqual(self.dia(veines=[{5: 0.3}, None]), [None, False])
+        # Dues veïnes a hores diferents: per hores no se sap; amb el total del dia, plou.
+        self.assertEqual(self.dia(veines=[{5: 0.3}, {9: 0.3}]), [None, True])
+
+    def test_la_correccio_baixa_el_que_es_diu_de_mes(self):
+        import numpy as np
+        # Diu 50 % i plou un dia de cada quatre.
+        y = np.array([1.0, 0, 0, 0] * 50)
+        a, b = SP.ajusta(SP.logit(np.full(200, 0.5)), y, np.ones(200), pendent=False)
+        self.assertEqual(b, 1.0)
+        self.assertAlmostEqual(1 / (1 + np.exp(-a)), 0.25, delta=0.01)
 
 
 if __name__ == "__main__":

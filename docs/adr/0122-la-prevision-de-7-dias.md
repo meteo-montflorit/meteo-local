@@ -126,10 +126,9 @@ registro del 04 al 22-10-2026, la corrección del 23-10 va de −0,5 a +0,7 °C.
 
 ## Riesgos y limitaciones
 
-- **La probabilidad de lluvia es la del ensemble, sin calibrar.** Hipótesis
-  pendiente: comprobar con `setmana-AAAA-MM.jsonl` y la lluvia medida, por
-  franjas, como «Com encerta» (ADR 0110), cuando haya unos dos meses (hacia el
-  23-12-2026), y calibrarla si no cuadra.
+- **La probabilidad de lluvia es la del ensemble, sin calibrar**, y anuncia
+  más lluvia de la que cae (comprobado el 23-12-2026, al final de este ADR).
+  La corrección está propuesta, sin aplicar.
 - Las horas con sol directo sobre el termómetro (ADR 0081) llevan la
   temperatura esperada en el registro; en el archivo de la validación, no. No
   suelen ser las de la máxima.
@@ -193,3 +192,57 @@ del día entero habría que publicar también las horas ya pasadas.
 
 **Validación.** `tests/test_web.py`
 (`test_la_setmana_avui_i_dema_de_la_pagina_i_la_resta_d_ecmwf`).
+
+## Comprobación del 23-12-2026: la lluvia de los días 3 a 7, anunciada de más
+
+Con dos meses de registro (del 23-10 al 22-12-2026), `python3
+calibracio/setmana_pluja.py`. Un día es lluvioso si lo fue alguna de sus horas
+(`aprenentatge.pluja_observada`, ADR 0070): 11 días de lluvia, 43 secos y 5
+que no se sabe, que no cuentan. Cada día pesa uno por cada antelación, y los
+intervalos, del 95 %, remuestrean por días.
+
+| Columna | Anunciado de media | Días con lluvia | Diferencia |
+|---|---|---|---|
+| 3.º día | 34 % | 20 % | +13 puntos (de +7 a +21) |
+| 4.º día | 36 % | 21 % | +15 (de +7 a +22) |
+| 5.º día | 37 % | 21 % | +16 (de +7 a +25) |
+| 6.º día | 37 % | 22 % | +15 (de +6 a +25) |
+| 7.º día | 31 % | 22 % | +9 (de −1 a +18) |
+| Todos | 35 % | 21 % | +14 (de +6 a +21) |
+
+| Franja anunciada | Anunciado de media | Ha llovido |
+|---|---|---|
+| Menos del 5 % | 1 % | 0 % |
+| 5–20 % | 12 % | 2 % |
+| 20–50 % | 32 % | 13 % |
+| 50–80 % | 65 % | 48 % |
+| 80 % o más | 90 % | 77 % |
+
+Distingue bien los días de lluvia de los secos (error de Brier de 0,119, frente
+a 0,167 de decir siempre la frecuencia media), pero anuncia de más en todas las
+franjas con lluvia. Si los cinco días dudosos se deciden con el total del día
+de cada estación (`--dia-sencer`: 14 de lluvia y 45 secos), la diferencia es
+de +11 puntos (de +3 a +19). Hipótesis no comprobada: el ensemble da la media
+de una celda de unos 25 km y reparte lloviznas que el barrio no recoge.
+
+**Corrección propuesta, sin aplicar.** Bajar la probabilidad con una
+logística que solo desplaza, la misma para todos los días vista, ajustada cada
+día con lo ya observado y aplicada solo mientras gane con la regla de siempre
+(`remostreig.seguretat`, ADR 0105). Hoy dejaría un 30 % en un 14 %, un 50 % en
+un 28 % y un 90 % en un 76 %.
+
+- Con avance temporal (ADR 0106), empezando con 5 días de lluvia ya vistos, el
+  error de Brier baja de 0,113 a 0,088, con una seguridad de 0,961 por días y
+  1,0 por semanas (0,957 con `--dia-sencer`). La logística completa, también
+  con pendiente, no llega: 0,896.
+- **La prueba es justa**: en esa evaluación solo hay 5 días de lluvia. Con
+  `--min 3`, la seguridad es de 0,968, pero con `--min 2`, de 0,792: ajustada
+  con dos o tres días de lluvia, la corrección se equivoca a veces más que el
+  ensemble. El desplazamiento de hoy (−0,96) tiene un intervalo del 95 % de
+  −1,7 a −0,4.
+- **El precio**: el dibujo de lluvia (50 % o más) saldría en menos días de los
+  que llueve (del 76 % al 49 % de los casos) y acertaría más al salir (del 64 %
+  al 77 %). Con lluvia posible o más (20 %) saldría el 89 % de los casos de
+  lluvia, frente al 100 % de ahora. Son cifras con los mismos días del ajuste.
+- Son dos meses de otoño: en otra estación el desvío puede ser otro, y por eso
+  se reajustaría cada día.
