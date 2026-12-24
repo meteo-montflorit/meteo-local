@@ -1885,7 +1885,7 @@ sistemaFosc.addEventListener('change', (e) => {
 // pessebre petit que creix: l'avet i l'estel, que surt petit i lluny, cap a
 // l'orient, i s'acosta cada dia fins a quedar sobre el portal la nit del 24
 // (Juanjo, 13-12-2026: «me parece muy bien tu idea»); aquella nit, a les
-// 20:00, el naixement sota l'estel; el 31 i l'1, focs al cel, i el 5 a les 17:00, quan
+// 17:00, el naixement sota l'estel (Juanjo, 24-12-2026; abans, a les 20:00); el 31 i l'1, focs al cel, i el 5 a les 17:00, quan
 // comencen les cavalcades, arriben els Reis. A la portada, la felicitació
 // davant de la frase de sota el títol. El 24 i el 25 hi neva (Juanjo,
 // 24-12-2026), només dins del dibuix: per tota la pàgina, en una web del temps,
@@ -1901,7 +1901,7 @@ function etapaNadal(ara = new Date()) {
   if (desembre && p.dia === 25) frase = T('Bon Nadal!');
   else if (focs) frase = T('Bon any nou!');
   else if (gener && p.dia === 6) frase = T('Bon dia de Reis!');
-  const naixement = gener || p.dia > 24 || (p.dia === 24 && minuts >= 20 * 60);
+  const naixement = gener || p.dia > 24 || (p.dia === 24 && minuts >= 17 * 60);
   // Quant ha fet l'estel del camí (0, el 14; 1, sobre el portal), dia a dia.
   let estel = 1;
   if (!naixement) estel = p.dia < 24 ? (p.dia - 14) / 10 : 0.95;

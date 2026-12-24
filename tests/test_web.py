@@ -240,7 +240,7 @@ class Web(unittest.TestCase):
 
     def test_el_pessebre_de_les_festes(self):
         # Del 14 de desembre al 7 de gener (Juanjo, 13-12-2026): el naixement la
-        # nit del 24 a les 20:00, els focs el 31 i l'1, els Reis el 5 a les 17:00.
+        # tarda del 24 a les 17:00, els focs el 31 i l'1, els Reis el 5 a les 17:00.
         def etapa(ara):
             return self.avalua(ara, "etapaNadal(new Date())")
         self.assertIsNone(etapa("2026-12-13T23:59:00+01:00"))
@@ -249,9 +249,9 @@ class Web(unittest.TestCase):
         tots = {"naixement": False, "estel": 0, "focs": False, "any": None, "neu": False, "reis": False, "frase": "Bones festes!"}
         self.assertEqual(etapa("2026-12-14T00:00:00+01:00"), tots)
         self.assertEqual(etapa("2026-12-19T12:00:00+01:00"), {**tots, "estel": 0.5})
-        self.assertEqual(etapa("2026-12-24T19:59:00+01:00"), {**tots, "neu": True, "estel": 0.95})
+        self.assertEqual(etapa("2026-12-24T16:59:00+01:00"), {**tots, "neu": True, "estel": 0.95})
         tots["estel"] = 1
-        self.assertEqual(etapa("2026-12-24T20:00:00+01:00"), {**tots, "neu": True, "naixement": True})
+        self.assertEqual(etapa("2026-12-24T17:00:00+01:00"), {**tots, "neu": True, "naixement": True})
         self.assertEqual(etapa("2026-12-25T12:00:00+01:00"), {**tots, "neu": True, "naixement": True, "frase": "Bon Nadal!"})
         # L'any que comença: el 31, el de l'endemà; l'1, el mateix.
         self.assertEqual(etapa("2026-12-31T12:00:00+01:00"),
@@ -264,14 +264,14 @@ class Web(unittest.TestCase):
                          {**tots, "naixement": True, "reis": True, "frase": "Bon dia de Reis!"})
         self.assertEqual(etapa("2027-01-07T23:59:00+01:00"), {**tots, "naixement": True, "reis": True})
         # El portal, amb el bou, la mula i la menjadora buida, des del primer
-        # dia; Maria, Josep i el nen, des de la nit del 24.
+        # dia; Maria, Josep i el nen, des de la tarda del 24.
         def dibuix(ara):
             return self.avalua(ara, "dibuixNadal(etapaNadal(new Date()))")
         primer = dibuix("2026-12-14T00:00:00+01:00")
         self.assertIn("nadal-animals", primer)
         self.assertIn("nadal-palla", primer)
         self.assertNotIn('cx="67.8"', primer)
-        self.assertIn('cx="67.8"', dibuix("2026-12-24T20:00:00+01:00"))
+        self.assertIn('cx="67.8"', dibuix("2026-12-24T17:00:00+01:00"))
         # L'estel titil·la i els focs esclaten (amb moviment reduït, quiets: estil.css).
         self.assertIn("nadal-titila", primer)
         self.assertIn("nadal-esclat", dibuix("2026-12-31T12:00:00+01:00"))

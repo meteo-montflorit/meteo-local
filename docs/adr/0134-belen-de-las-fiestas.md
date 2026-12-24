@@ -1,6 +1,6 @@
 # 134. Un belén pequeño en las fiestas
 
-13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0) y el 24-12-2026 (3.248.0)
+13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0) y el 24-12-2026 (3.248.0 y 3.248.1)
 
 ## Contexto
 
@@ -23,14 +23,16 @@ tarde, los Reyes; con las felicitaciones propuestas.
     del agente, que aprobó. El buey y la mula van más tenues que las demás
     figuras, porque son del mismo color y, si no, se confundirían con María y
     José cuando llegan;
-  - hasta el 24 a las 20:00, la estrella con la cola hacia
+  - hasta el 24 a las 17:00, la estrella con la cola hacia
     oriente, de donde vienen los Reyes. La estrella sale el 14 pequeña y
     lejos, por ese lado, y se acerca un poco cada día hasta quedar sobre el
     portal la noche del 24 (idea del agente, que Juanjo aprobó: «me parece
     muy bien tu idea»). En los belenes de casa la estrella está desde el
     primer día; en el relato, guía hacia el portal: así cuenta las dos cosas;
-  - desde el **24 a las 20:00** (la cena de Nochebuena), María, José y el
-    niño en el pesebre, que se quedan hasta el final;
+  - desde el **24 a las 17:00**, María, José y el niño en el pesebre, que se
+    quedan hasta el final. Era a las 20:00, por la cena de Nochebuena, hasta
+    que Juanjo pidió esa misma tarde verlos «desde ahora»; que siga a las
+    17:00 los demás años, como los Reyes, lo puso el agente;
   - el **24 y el 25**, enteros, nieva (Juanjo, 24-12-2026: «puedes poner nieve
     que cae hasta que acabe mañana?»). Que se repita cada año esos dos días lo
     puso el agente. La nieve cae solo dentro del dibujo, y no dentro del
@@ -82,6 +84,9 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - El widget de Android no cambia: no lleva la cabecera.
 
 ## Validación
+
+3.248.1: captura del 24 a las 17:15, en claro y en oscuro, en ordenador y
+móvil.
 
 3.248.0: capturas del 24 y el 25, en claro y en oscuro, en ordenador, tableta
 y móvil, en Chromium, Firefox y WebKit, y del dibujo ampliado en varios
