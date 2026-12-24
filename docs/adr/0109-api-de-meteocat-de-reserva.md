@@ -57,6 +57,10 @@ permet fer consultes cada 30 minuts») y que avisará si puede ampliarlo.
   API (comparación de los JSON ordenados).
 - La API exige el parámetro `data` (sin él, «Els paràmetres 'data' és
   necessari», 400) y solo acepta de hoy a tres días después.
+- El 24-12-2026, en la pasada de las 07:00, la página dio un error 503 y los
+  avisos salieron de la API, sin error en la web. A las 07:12 la página ya
+  respondía (tres lecturas seguidas) y la pasada de las 07:15 la leyó. Un 503
+  suelto es un corte de Meteocat: basta con comprobar la pasada siguiente.
 
 ## Riesgos y limitaciones
 
