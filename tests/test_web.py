@@ -246,13 +246,13 @@ class Web(unittest.TestCase):
         self.assertIsNone(etapa("2026-12-13T23:59:00+01:00"))
         self.assertIsNone(etapa("2027-01-08T00:00:00+01:00"))
         # L'estel s'acosta cada dia: lluny el 14, gairebé al portal el 24 i a sobre en néixer.
-        tots = {"naixement": False, "estel": 0, "focs": False, "any": None, "reis": False, "frase": "Bones festes!"}
+        tots = {"naixement": False, "estel": 0, "focs": False, "any": None, "neu": False, "reis": False, "frase": "Bones festes!"}
         self.assertEqual(etapa("2026-12-14T00:00:00+01:00"), tots)
         self.assertEqual(etapa("2026-12-19T12:00:00+01:00"), {**tots, "estel": 0.5})
-        self.assertEqual(etapa("2026-12-24T19:59:00+01:00"), {**tots, "estel": 0.95})
+        self.assertEqual(etapa("2026-12-24T19:59:00+01:00"), {**tots, "neu": True, "estel": 0.95})
         tots["estel"] = 1
-        self.assertEqual(etapa("2026-12-24T20:00:00+01:00"), {**tots, "naixement": True})
-        self.assertEqual(etapa("2026-12-25T12:00:00+01:00"), {**tots, "naixement": True, "frase": "Bon Nadal!"})
+        self.assertEqual(etapa("2026-12-24T20:00:00+01:00"), {**tots, "neu": True, "naixement": True})
+        self.assertEqual(etapa("2026-12-25T12:00:00+01:00"), {**tots, "neu": True, "naixement": True, "frase": "Bon Nadal!"})
         # L'any que comença: el 31, el de l'endemà; l'1, el mateix.
         self.assertEqual(etapa("2026-12-31T12:00:00+01:00"),
                          {**tots, "naixement": True, "focs": True, "any": 2027, "frase": "Bon any nou!"})
@@ -275,6 +275,10 @@ class Web(unittest.TestCase):
         # L'estel titil·la i els focs esclaten (amb moviment reduït, quiets: estil.css).
         self.assertIn("nadal-titila", primer)
         self.assertIn("nadal-esclat", dibuix("2026-12-31T12:00:00+01:00"))
+        # Hi neva el 24 i el 25, sencers (Juanjo, 24-12-2026).
+        for ara, neva in (("2026-12-23T23:59:00+01:00", False), ("2026-12-24T00:00:00+01:00", True),
+                          ("2026-12-25T23:59:00+01:00", True), ("2026-12-26T00:00:00+01:00", False)):
+            self.assertEqual("nadal-neu" in dibuix(ara), neva, ara)
         # En hora de Madrid, encara que el moment s'escrigui en UTC.
         self.assertIsNone(etapa("2026-12-13T22:59:00Z"))
         self.assertIsNotNone(etapa("2026-12-13T23:00:00Z"))

@@ -1,6 +1,6 @@
 # 134. Un belén pequeño en las fiestas
 
-13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0)
+13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0) y el 24-12-2026 (3.248.0)
 
 ## Contexto
 
@@ -31,6 +31,11 @@ tarde, los Reyes; con las felicitaciones propuestas.
     primer día; en el relato, guía hacia el portal: así cuenta las dos cosas;
   - desde el **24 a las 20:00** (la cena de Nochebuena), María, José y el
     niño en el pesebre, que se quedan hasta el final;
+  - el **24 y el 25**, enteros, nieva (Juanjo, 24-12-2026: «puedes poner nieve
+    que cae hasta que acabe mañana?»). Que se repita cada año esos dos días lo
+    puso el agente. La nieve cae solo dentro del dibujo, y no dentro del
+    portal; los copos son blancos en el tema oscuro y azules en el claro,
+    donde los blancos no se verían;
   - el **31 y el 1**, además, fuegos artificiales y, entre ellos, el año que
     empieza en dorado (el 31, el siguiente; el 1, el mismo), como pidió
     Juanjo («no deberia aparecer 2027?»);
@@ -50,7 +55,7 @@ tarde, los Reyes; con las felicitaciones propuestas.
   titilante y los fuegos de año nuevo. no digo que sea una pelicula sino
   solamente que no se vea estatico»): la estrella titila (se encoge y se
   apaga un poco cada 2,2 segundos, con su halo) y los dos fuegos estallan por
-  turnos, cada 2,4 segundos. Lo demás, quieto. Con «reducir el movimiento»
+  turnos, cada 2,4 segundos. El 24 y el 25, además, cae la nieve. Lo demás, quieto. Con «reducir el movimiento»
   en el sistema (`prefers-reduced-motion`), nada se mueve.
 - Las figuras, del color del texto (oscuras en el tema claro, blancas en el
   oscuro); la estrella, las coronas y los regalos, dorados. La página lo mira
@@ -58,7 +63,7 @@ tarde, los Reyes; con las felicitaciones propuestas.
 
 ## Alternativas descartadas
 
-- **Nieve que cae, guirnaldas o cambiar el dibujo de «Ara»**: en una web del
+- **Nieve que cae por toda la página, guirnaldas o cambiar el dibujo de «Ara»**: en una web del
   tiempo, unos copos se pueden leer como una previsión de nieve, y el dibujo
   de «Ara» tiene que decir siempre el cielo de verdad.
 - **Que los Reyes se acerquen día a día desde Navidad**, como se hace en
@@ -77,6 +82,10 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - El widget de Android no cambia: no lleva la cabecera.
 
 ## Validación
+
+3.248.0: capturas del 24 y el 25, en claro y en oscuro, en ordenador, tableta
+y móvil, en Chromium, Firefox y WebKit, y del dibujo ampliado en varios
+momentos de la caída.
 
 3.246.0: capturas del 14, el 20, la noche del 24, el 31 y el 6, en claro y
 en oscuro, en ordenador y en móvil de 360 px, y del dibujo ampliado; el

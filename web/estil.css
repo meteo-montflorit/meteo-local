@@ -135,9 +135,9 @@ a { color: var(--enllac); }
    color del text; l'estel i les corones, daurats. */
 .nadal { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: .5rem; color: var(--text);
   --nadal-or: #b7791f; --nadal-verd: #2f7d4a; --nadal-tronc: #7a4a24; --nadal-bola: #c0392b;
-  --nadal-foc-1: #d9480f; --nadal-foc-2: #1d4ed8; }
+  --nadal-foc-1: #d9480f; --nadal-foc-2: #1d4ed8; --nadal-neu: #5b96d6; }
 :root[data-theme="dark"] .nadal { --nadal-or: #f2c14e; --nadal-verd: #5fb37a; --nadal-tronc: #b07a4f;
-  --nadal-bola: #ff7a6b; --nadal-foc-1: #ff8a4c; --nadal-foc-2: #7fb0ff; }
+  --nadal-bola: #ff7a6b; --nadal-foc-1: #ff8a4c; --nadal-foc-2: #7fb0ff; --nadal-neu: #fff; }
 .nadal svg { display: block; flex: none; height: 3.1rem; width: auto; max-width: 100%; }
 .nadal-text { color: var(--suau); }
 @media (min-width: 40.01rem) {
@@ -165,6 +165,9 @@ a { color: var(--enllac); }
 .nadal-foc.nadal-foc-2 { stroke: var(--nadal-foc-2); }
 .nadal-foc-punt.nadal-foc-1 { fill: var(--nadal-foc-1); }
 .nadal-foc-punt.nadal-foc-2 { fill: var(--nadal-foc-2); }
+/* La neu del 24 i el 25: blanca sobre fosc i blava sobre clar, on la blanca no es veuria. */
+.nadal-neu { fill: var(--nadal-neu); }
+.nadal-flocs-1 { opacity: .7; }
 .nadal-animals { opacity: .5; }
 .nadal-palla { fill: none; stroke: var(--nadal-or); stroke-width: .7; stroke-linecap: round; }
 /* Que no sigui quiet (Juanjo, 14-12-2026: «no digo que sea una pelicula sino
@@ -175,7 +178,10 @@ a { color: var(--enllac); }
   .nadal-titila-halo { animation: nadal-halo 2.2s ease-in-out infinite; }
   .nadal-esclat { animation: nadal-esclat 2.4s ease-out infinite both; }
   .nadal-esclat.nadal-foc-2 { animation-delay: -1.2s; }
+  .nadal-flocs { animation: nadal-neva 11s linear infinite; }
+  .nadal-flocs-2 { animation-duration: 7s; }
 }
+@keyframes nadal-neva { to { transform: translate(-6px, 46px); } }
 @keyframes nadal-titila { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .45; } }
 @keyframes nadal-halo { 0%, 100% { transform: scale(1.25); opacity: .35; } 50% { transform: scale(.7); opacity: .05; } }
 @keyframes nadal-esclat { 0% { transform: scale(.15); opacity: 0; } 12% { opacity: 1; } 55% { transform: scale(1); opacity: 1; }

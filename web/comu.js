@@ -1887,8 +1887,9 @@ sistemaFosc.addEventListener('change', (e) => {
 // (Juanjo, 13-12-2026: «me parece muy bien tu idea»); aquella nit, a les
 // 20:00, el naixement sota l'estel; el 31 i l'1, focs al cel, i el 5 a les 17:00, quan
 // comencen les cavalcades, arriben els Reis. A la portada, la felicitació
-// davant de la frase de sota el títol. Res de neu: en una web del temps es
-// podria llegir com una previsió. Cada any igual, en hora de Madrid.
+// davant de la frase de sota el títol. El 24 i el 25 hi neva (Juanjo,
+// 24-12-2026), només dins del dibuix: per tota la pàgina, en una web del temps,
+// es podria llegir com una previsió. Cada any igual, en hora de Madrid.
 function etapaNadal(ara = new Date()) {
   const p = partsHora(ara);
   const desembre = p.mes === 12 && p.dia >= 14;
@@ -1910,6 +1911,7 @@ function etapaNadal(ara = new Date()) {
     estel,
     focs,
     any: focs ? (desembre ? p.any + 1 : p.any) : null,
+    neu: desembre && (p.dia === 24 || p.dia === 25),
     reis: gener && (p.dia > 5 || (p.dia === 5 && minuts >= 17 * 60)),
     frase,
   };
@@ -1948,6 +1950,25 @@ function focNadal(cx, cy, r, classe) {
   }
   return `<g class="nadal-esclat ${classe}"><path class="nadal-foc ${classe}" d="${d}"/>`
     + `<circle class="nadal-foc-punt ${classe}" cx="${cx}" cy="${cy}" r=".9"/></g>`;
+}
+
+// La neu: dues capes de flocs, una de més lenta i petita. Cada capa es dibuixa
+// dues vegades, la segona a sobre i desplaçada com el vent, i baixa just una
+// alçada (estil.css), així no es veu on torna a començar. Dins del portal no neva.
+const FLOCS_NADAL = [
+  [[5, 9], [24, 31], [35, 17], [47, 4], [61, 13], [80, 7], [98, 22], [109, 40], [122, 11], [134, 29]],
+  [[10, 40], [31, 6], [40, 35], [55, 10], [88, 14], [103, 5], [116, 27], [129, 43], [138, 16]],
+];
+function neuNadal() {
+  const capa = (flocs, i) => {
+    let s = '';
+    for (const [x, y] of flocs) {
+      for (const [dx, dy] of [[0, 0], [6, -46]]) s += `<circle cx="${x + dx}" cy="${y + dy}" r="${i ? 1.3 : 0.9}"/>`;
+    }
+    return `<g class="nadal-flocs nadal-flocs-${i + 1}">${s}</g>`;
+  };
+  return '<clipPath id="nadal-cel"><path clip-rule="evenodd" d="M0 0 H140 V45.5 H0 Z M49 45.5 V27 L70 17 L91 27 V45.5 Z"/></clipPath>'
+    + `<g class="nadal-neu" clip-path="url(#nadal-cel)">${FLOCS_NADAL.map(capa).join('')}</g>`;
 }
 
 function dibuixNadal(e) {
@@ -2009,6 +2030,7 @@ function dibuixNadal(e) {
       + reiNadal(130, 28.4, 0.5, CORONES_NADAL[2], REGALS_NADAL[2])
       + '</g>';
   }
+  if (e.neu) s += neuNadal();
   return `${s}</svg>`;
 }
 
