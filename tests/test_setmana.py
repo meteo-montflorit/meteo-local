@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import historial as HI  # noqa: E402
 import setmana as S  # noqa: E402
-from calibracio import setmana_pluja as SP  # noqa: E402
+import pluja_setmana as SP  # noqa: E402
 
 AVUI = dt.date(2026, 10, 23)
 
@@ -103,7 +103,7 @@ class Dies(unittest.TestCase):
 
 
 class PlujaMesurada(unittest.TestCase):
-    """calibracio/setmana_pluja.py: si un dia va ploure i la correcció de la probabilitat."""
+    """pluja_setmana.py: si un dia va ploure i la correcció de la probabilitat."""
 
     def dia(self, casa=None, veines=None):
         hores = [fins for _, fins in HI.hores_del_dia(AVUI)]
@@ -128,6 +128,41 @@ class PlujaMesurada(unittest.TestCase):
         a, b = SP.ajusta(SP.logit(np.full(200, 0.5)), y, np.ones(200), pendent=False)
         self.assertEqual(b, 1.0)
         self.assertAlmostEqual(1 / (1 + np.exp(-a)), 0.25, delta=0.01)
+
+    def registre(self, plou):
+        """90 dies: el model diu 80 % cada tres dies i 0 % els altres; plou(i) diu si va ploure."""
+        dies = [AVUI - dt.timedelta(days=i) for i in range(90, 0, -1)]
+        return ({(d, k): [0.8 if i % 3 == 0 else 0.0] for i, d in enumerate(dies) for k in SP.VISTA},
+                {d: plou(i) for i, d in enumerate(dies)})
+
+    def test_nomes_corregeix_si_guanya(self):
+        # Diu 80 % i plou un cop de cada tres: es rebaixa.
+        # Quatre dies de pluja: encara no n'hi ha prou.
+        self.assertIsNone(SP.desplacament_de(*self.registre(lambda i: i % 24 == 0)))
+        a = SP.desplacament_de(*self.registre(lambda i: i % 9 == 0))
+        self.assertLess(a, -1)
+        self.assertLess(SP.corregeix(0.8, a), 0.7)
+        # Diu 80 % i plou gairebé sempre: no guanya i no es toca.
+        self.assertIsNone(SP.desplacament_de(*self.registre(lambda i: i % 3 == 0 and i % 5 != 0)))
+
+    def test_s_apren_de_la_del_model_no_de_la_corregida(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as carpeta:
+            with open(os.path.join(carpeta, "setmana-2026-10.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"t": "2026-10-23T08:00Z", "dies": [
+                    {"dia": "2026-10-24", "probabilitat": 0.9},
+                    {"dia": "2026-10-25", "probabilitat": 0.4},
+                    {"dia": "2026-10-26", "probabilitat": 0.14, "probabilitat_model": 0.3}]}) + "\n")
+            self.assertEqual(SP.previstes(carpeta), {(dt.date(2026, 10, 25), 2): [0.4], (dt.date(2026, 10, 26), 3): [0.3]})
+
+    def test_la_correccio_dels_dies_3_a_7(self):
+        setmana = [{"dia": (AVUI + dt.timedelta(days=i)).isoformat(), "probabilitat": 0.5, "pluja_si_plou": 2.0}
+                   for i in range(S.DIES)]
+        S.corregeix_pluja(setmana, AVUI, -0.96)
+        self.assertEqual([d["probabilitat"] for d in setmana], [0.5, 0.5] + [0.28] * 5)
+        self.assertEqual([d.get("probabilitat_model") for d in setmana], [None, None] + [0.5] * 5)
+        self.assertEqual({d["pluja_si_plou"] for d in setmana}, {2.0})
 
 
 if __name__ == "__main__":

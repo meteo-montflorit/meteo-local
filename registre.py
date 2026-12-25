@@ -255,7 +255,8 @@ def apunta_setmana(ahora, dies):
     """La previsión de la semana tal como se publica, una línea cada vez que
     se calcula (como mucho cada hora, setmana.CADA_MIN), en
     setmana-AAAA-MM.jsonl: para comprobar con lo que pasó la probabilidad de
-    lluvia, que sale del ensemble sin calibrar (ADR 0122)."""
+    lluvia y aprender a corregirla, con la del ensemble sin corregir en
+    probabilitat_model (pluja_setmana.py, ADR 0122)."""
     with open(os.path.join(DIR, f"setmana-{H.local(ahora):%Y-%m}.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps({"t": H.clau(ahora), "dies": dies}, ensure_ascii=False) + "\n")
 

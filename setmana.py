@@ -26,11 +26,14 @@ si faltan.
 - **Lluvia**: del ensemble de ECMWF (51 miembros, ENSEMBLE_SETMANA), la
   parte de los miembros a los que llueve ese día (C.UMBRAL_MM o más en el
   día) y la lluvia esperada, la media de lo que da cada miembro (ADR 0103).
-  Probabilidad sin calibrar: se apunta cada hora (registre.apunta_setmana)
-  para comprobarla con lo que llueve.
+  La probabilidad de los días 3 a 7 se corrige con la lluvia medida en
+  Montflorit, porque el ensemble anuncia más de la que cae, mientras corregirla
+  acierte más (pluja_setmana.py). Se apunta cada hora (registre.apunta_setmana)
+  con la del modelo sin corregir (`probabilitat_model`), de la que se aprende.
+  Sin el registro (la reserva de IONOS), sin corregir.
 
 Las consultas a Open-Meteo, como mucho una vez cada CADA_MIN minutos (ECMWF
-sale cada seis horas), y la corrección, una vez al día.
+sale cada seis horas), y las correcciones, una vez al día.
 """
 import datetime as dt
 import json
@@ -163,9 +166,19 @@ def dies(avui, model, ensemble, corr, taula=None, ajust=None):
     return res
 
 
+def corregeix_pluja(setmana, avui, a):
+    """La probabilidad de lluvia de los días 3 a 7 con el desplazamiento a
+    (pluja_setmana); la del modelo queda en probabilitat_model."""
+    import pluja_setmana as PS
+    for d in setmana:
+        if (dt.date.fromisoformat(d["dia"]) - avui).days in PS.VISTA and d.get("probabilitat") is not None:
+            d["probabilitat_model"] = d["probabilitat"]
+            d["probabilitat"] = PS.corregeix(d["probabilitat"], a)
+
+
 def calcula(ahora, taula=None):
     """La semana para la página. Con registro, lo guardado si tiene menos de
-    CADA_MIN minutos; la corrección, la del día si ya está calculada."""
+    CADA_MIN minutos; las correcciones, las del día si ya están calculadas."""
     avui = H.dia_local(ahora)
     cache = {}
     if R.hay_registro() and os.path.exists(CACHE):
@@ -175,6 +188,7 @@ def calcula(ahora, taula=None):
                 and cache.get("dies") and cache["dies"][0]["dia"] == avui.isoformat():
             return cache["dies"]
     corr, dia_corr = {}, None
+    pluja, dia_pluja = None, None       # el desplazamiento de la lluvia; None, sin corregir
     if R.hay_registro():
         if cache.get("correccio_dia") == avui.isoformat():
             corr, dia_corr = {int(k): v for k, v in cache["correccio"].items()}, avui.isoformat()
@@ -186,6 +200,14 @@ def calcula(ahora, taula=None):
                 dia_corr = avui.isoformat()
             except Exception as ex:
                 print("No he pogut calcular la correcció de la setmana:", ex, file=sys.stderr)
+        if cache.get("pluja_dia") == avui.isoformat():
+            pluja, dia_pluja = cache.get("pluja"), avui.isoformat()
+        else:
+            try:
+                import pluja_setmana as PS      # sin registro (la reserva de IONOS) no hace falta
+                pluja, dia_pluja = PS.desplacament(avui), avui.isoformat()
+            except Exception as ex:
+                print("No he pogut calcular la correcció de la pluja de la setmana:", ex, file=sys.stderr)
     fi = (avui + dt.timedelta(days=DIES - 1)).isoformat()
     model = _consulta(URL, models=C.MODEL_ECMWF, start_date=avui.isoformat(), end_date=fi,
                       hourly="temperature_2m,cloud_cover,weather_code,wind_speed_10m")
@@ -197,9 +219,12 @@ def calcula(ahora, taula=None):
         print("No he pogut llegir l'ensemble de la setmana:", ex, file=sys.stderr)
         ensemble = {"time": []}
     res = dies(avui, model, ensemble, corr, taula, PA.ajust_nit())
+    if pluja is not None:
+        corregeix_pluja(res, avui, pluja)
     if R.hay_registro():
         with open(CACHE, "w", encoding="utf-8") as f:
             json.dump({"llegit": H.clau(ahora), "dies": res,
-                       "correccio_dia": dia_corr, "correccio": corr}, f)
+                       "correccio_dia": dia_corr, "correccio": corr,
+                       "pluja_dia": dia_pluja, "pluja": pluja}, f)
         R.apunta_setmana(ahora, res)
     return res

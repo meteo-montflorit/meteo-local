@@ -45,6 +45,8 @@ el ensemble de ECMWF (51 miembros) cubren los siete días.
   - **Lluvia**: del ensemble de ECMWF (`ecmwf_ifs025`, 51 miembros), la parte
     de los miembros a los que llueve ese día (`C.UMBRAL_MM`, 0,2 mm, o más en
     el día) y la lluvia esperada, la media de lo que da cada miembro (ADR 0103).
+    Desde la 3.249.0, la probabilidad de los días 3 a 7 se corrige con la
+    lluvia medida en Montflorit (último apartado).
 - **El icono del día**, con los de la gráfica y su regla (`celDia`): desde el
   50 % (`PROB_PLUJA`), lluvia (tormenta o nieve según el código); desde el
   20 % (`PROB_POSSIBLE`), posible lluvia; si no, el cielo (`celNuvols`).
@@ -97,8 +99,8 @@ el ensemble de ECMWF (51 miembros) cubren los siete días.
   pantalla del móvil no cambia.
 - Del tercer día en adelante el número sale de otro modelo que la gráfica:
   entre mañana y pasado mañana puede haber un salto que no es del tiempo.
-- La probabilidad de lluvia de la semana no está calibrada como la de las
-  horas (ADR 0012): se dice en «D'on surt».
+- La probabilidad de lluvia de la semana no se calibra como la de las horas
+  (ADR 0012): solo se desplaza, desde la 3.249.0. Se dice en «D'on surt».
 
 ## Evidencia
 
@@ -126,9 +128,9 @@ registro del 04 al 22-10-2026, la corrección del 23-10 va de −0,5 a +0,7 °C.
 
 ## Riesgos y limitaciones
 
-- **La probabilidad de lluvia es la del ensemble, sin calibrar**, y anuncia
-  más lluvia de la que cae (comprobado el 23-12-2026, al final de este ADR).
-  La corrección está propuesta, sin aplicar.
+- **El ensemble anuncia más lluvia de la que cae** (comprobado el 23-12-2026).
+  Desde la 3.249.0 se corrige, con una mejora que pasa la regla por poco
+  (últimos apartados).
 - Las horas con sol directo sobre el termómetro (ADR 0081) llevan la
   temperatura esperada en el registro; en el archivo de la validación, no. No
   suelen ser las de la máxima.
@@ -225,7 +227,7 @@ de cada estación (`--dia-sencer`: 14 de lluvia y 45 secos), la diferencia es
 de +11 puntos (de +3 a +19). Hipótesis no comprobada: el ensemble da la media
 de una celda de unos 25 km y reparte lloviznas que el barrio no recoge.
 
-**Corrección propuesta, sin aplicar.** Bajar la probabilidad con una
+**Corrección propuesta** (aplicada el 25-12-2026, apartado siguiente). Bajar la probabilidad con una
 logística que solo desplaza, la misma para todos los días vista, ajustada cada
 día con lo ya observado y aplicada solo mientras gane con la regla de siempre
 (`remostreig.seguretat`, ADR 0105). Hoy dejaría un 30 % en un 14 %, un 50 % en
@@ -246,3 +248,39 @@ un 28 % y un 90 % en un 76 %.
   lluvia, frente al 100 % de ahora. Son cifras con los mismos días del ajuste.
 - Son dos meses de otoño: en otra estación el desvío puede ser otro, y por eso
   se reajustaría cada día.
+
+## Cambio del 25-12-2026 (3.249.0): la lluvia de los días 3 a 7, corregida
+
+Juanjo aprobó la corrección del apartado anterior («hazlo, sí»).
+
+**Decisión.**
+
+- `pluja_setmana.py` calcula una vez al día el desplazamiento con todo lo
+  observado hasta ayer (`desplacament`) y `setmana.py` lo aplica a los días 3
+  a 7 (`corregeix_pluja`). Hoy y mañana no se tocan: los pone la página con su
+  previsión.
+- Solo se aplica con 5 días de lluvia ya vistos o más y si gana al ensemble con
+  avance temporal (`remostreig.seguretat`, 0,95). Se decide de nuevo cada día:
+  si deja de ganar, la página vuelve sola a la probabilidad del ensemble.
+- La probabilidad del ensemble se guarda en `probabilitat_model`, en el
+  registro y en los datos publicados, y de ella se aprende: si se aprendiera de
+  la publicada, la corrección se corregiría a sí misma.
+- Los litros «si llueve» no cambian. `pluja_mm`, la media de todas las
+  variantes, tampoco: la página no la enseña en esos días.
+- La reserva de IONOS, sin registro, va sin corregir. Si el cálculo falla, esa
+  hora va sin corregir y se prueba en la siguiente.
+- `calibracio/setmana_pluja.py` usa las mismas funciones, así que lo que
+  comprueba es lo que se aplica.
+
+**Evidencia.** Con el registro del NAS hasta el 24-12-2026 (11 días de lluvia,
+45 secos y 5 que no se sabe): desplazamiento de −0,97; error de Brier con
+avance temporal, de 0,106 a 0,084; seguridad de 0,957 por días.
+
+**Riesgo.** La seguridad está muy cerca del límite (0,961 el día 23, 0,957 el
+25): mientras haya pocos días de lluvia, la corrección puede quitarse y volver
+de un día para otro, y la probabilidad de un mismo día daría entonces un salto
+que no es del tiempo. Si pasa, habría que decidir si se pide otro umbral para
+quitarla que para ponerla.
+
+**Validación.** `tests/test_setmana.py`: se corrige solo si gana, se aprende de
+la del modelo y solo cambian los días 3 a 7.
