@@ -38,11 +38,11 @@ el gasto de suscripción es el mismo que en la nube (ADR 0005).
   niveles con que se escribió, para que la página nunca diga dos cosas
   contradictorias.
 - **Etiqueta:** «Valoració feta amb IA (hh:mm)».
-- **Modelo:** Claude Sonnet 5.5 (`claude-sonnet-5-5` en `AGENTE_MODELO`),
+- **Modelo:** Claude Sonnet 5.6 (`claude-sonnet-5-6`; hasta el 30-12-2026, 5.5),
   suficiente para este juicio y más barato en uso de suscripción. Se fija por
   su nombre exacto y no con el alias `sonnet`, que pasaría solo al siguiente
   Sonnet y podría cambiar cómo escribe. Además, `home/.claude/settings.json` del contenedor fija
-  `claude-sonnet-5-5` por defecto, para que las consultas sin `--model` (la
+  `claude-sonnet-5-6` por defecto, para que las consultas sin `--model` (la
   comprobación diaria del vigía, la prueba del actualizador) tampoco usen menos
   de la 5.5, que es la versión mínima que quiere Juanjo (05-10-2026).
 - **Acceso:** token de un año creado con `claude setup-token`, en

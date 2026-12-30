@@ -25,8 +25,8 @@ diseño con el aviso posterior, solo informativo.
      web) repite las comprobaciones con las mismas órdenes que GitHub. Si
      pasan todas, el fallo no era del código (GitHub, la red): sube un commit
      vacío para que GitHub las repita, una sola vez.
-  3. Si fallan, lanza **Claude Code con Claude Opus 5.5**
-     (`config.REPARADOR_MODEL = "claude-opus-5-5"`, por su nombre exacto),
+  3. Si fallan, lanza **Claude Code con Claude Opus 5.6**
+     (`config.REPARADOR_MODEL = "claude-opus-5-6"`, por su nombre exacto),
      como mucho 45 minutos, con `reparador-instruccions.md` y la salida de
      lo que ha fallado. Usa el token de la suscripción que ya tiene el
      contenedor (el del revisor, ADR 0101): no hay ningún pago nuevo.

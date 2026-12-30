@@ -93,7 +93,7 @@ En el NAS, tras cada publicación y aparte del reloj:
   pasadas, «Observat ara» solo con la observación vigente, la
   hora en curso dice «Plou ara» si llueve, y las páginas no dicen «No plou» y
   «Pluja a sobre» sin aclarar que es el radar.
-- **El revisor** (Claude, `C.REVISOR_MODEL` = `claude-sonnet-5-5`, con el
+- **El revisor** (Claude, `C.REVISOR_MODEL` = `claude-sonnet-5-6`, con el
   Claude Code y el token del contenedor; una sola respuesta, sin
   herramientas) se despierta solo cuando: ha salido un aviso a los vecinos;
   es la hora de los resúmenes (05:50, antes de los de 6, 7 y 8, y 20:50, antes
