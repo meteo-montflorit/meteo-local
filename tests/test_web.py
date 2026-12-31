@@ -1626,6 +1626,19 @@ class Web(unittest.TestCase):
         self.assertEqual(estat(propi, "2026-11-22T09:10:00+01:00"), "actiu")
         self.assertEqual(estat(pausa, "2026-11-22T09:10:00+01:00"), "pausa")
 
+    def test_perill_l_avis_de_l_aemet_val_des_que_comenca(self):
+        # Revisor, 31-12-2026: «Actiu ara · Des de dc. 30/12, 19:00», l'hora de l'enviament, en un
+        # avís de l'AEMET del dia 31 de 6 a 18 h.
+        aemet = {"clau": "aemet:vent:2026-12-31T05:00Z", "inici": "2026-12-30T19:00+01:00",
+                 "comenca": "2026-12-31T06:00+01:00"}
+        def quan(e, fi, ara="2026-12-31T06:02:00+01:00"):
+            return self.avalua(ara, f"quan({json.dumps(e)}, {json.dumps(fi)}, new Date('{ara}'))", pagina="perill.js")
+        self.assertIn("31/12, 06:00", quan(aemet, None).replace(" 6:00", " 06:00"))
+        self.assertNotIn("30/12", quan(aemet, "2026-12-31T18:00+01:00"))
+        # Retirat abans de començar, i els altres avisos: des que es van enviar.
+        self.assertIn("19:00", quan(aemet, "2026-12-30T22:00+01:00"))
+        self.assertIn("30/12, 19:00", quan(dict(aemet, clau="propi"), None))
+
     def test_grafica_sempre_totes_les_hores(self):
         # Juanjo, 20-10-2026: «quiero que hagas siempre tot pero con barra de desplazamiento
         # horizontal… hora a hora». Sense el selector «24 h · Demà · Tot»; cada hora, COL_HORA px.

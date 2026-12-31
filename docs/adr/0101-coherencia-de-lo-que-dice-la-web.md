@@ -846,3 +846,14 @@ cortaba la franja al acabar el día. Ahora, si el aviso llega a medianoche y
 continúa desde las 0 h, dice cuándo acaba de verdad: «fins demà a les 13:00», o
 «de 12:00 a 06:00 de l'endemà» en el resumen de mañana. Prueba:
 `tests/test_bot.py` (`test_l_avis_que_segueix_l_endema_diu_quan_acaba`).
+
+## Cambio del 31-12-2026 (3.250.1): desde cuándo vale un aviso de AEMET
+
+**Hallazgo leve del revisor de las 05:02 UTC, real.** La ficha de «Perill» del
+aviso de viento del día 31, de 6 a 18 h, decía «Actiu ara · Des de dc. 30/12,
+19:00»: la hora en que se envió a los vecinos. Ahora la cabecera de las fichas
+de AEMET, también las acabadas, cuenta desde que empieza el aviso (`comenca`).
+Si se retiró antes de empezar, queda la hora del envío. En las demás fichas no
+cambia: ahí `comenca` se recalcula con cada previsión y no sirve como comienzo
+fijo. Prueba: `tests/test_web.py`
+(`test_perill_l_avis_de_l_aemet_val_des_que_comenca`).

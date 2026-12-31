@@ -64,13 +64,24 @@ function moment(iso) {
 
 // «Des de dg. 11/10, 23:30»; «Dg. 11/10, de 23:30 a 23:55», o, si passa la
 // mitjanit, «De dg. 11/10, 23:30 a dl. 12/10, 00:30».
-function quan(e, fi) {
-  if (!fi) return T`Des de ${moment(e.inici)}`;
-  if (dia(e.inici) === dia(fi)) {
-    const d = dia(e.inici);
-    return T`${d.charAt(0).toUpperCase() + d.slice(1)}, de ${horaCurta(e.inici)} a ${horaCurta(fi)}`;
+function quan(e, fi, ara) {
+  const inici = iniciVisible(e, fi || ara);
+  if (!fi) return T`Des de ${moment(inici)}`;
+  if (dia(inici) === dia(fi)) {
+    const d = dia(inici);
+    return T`${d.charAt(0).toUpperCase() + d.slice(1)}, de ${horaCurta(inici)} a ${horaCurta(fi)}`;
   }
-  return T`De ${moment(e.inici)} a ${moment(fi)}`;
+  return T`De ${moment(inici)} a ${moment(fi)}`;
+}
+
+// Un avís de l'AEMET val des que comença, no des que es va enviar: amb el del
+// dia 31 a les 6 h enviat el 30, la capçalera deia «Actiu ara · Des de dc.
+// 30/12, 19:00» (revisor, 31-12-2026; ADR 0101). Si encara no havia començat
+// (es va retirar abans), queda l'hora de l'enviament.
+function iniciVisible(e, limit) {
+  if (!e.clau.startsWith('aemet:') || !e.comenca) return e.inici;
+  const comenca = llegeixHora(e.comenca);
+  return comenca > llegeixHora(e.inici) && comenca < new Date(limit) ? e.comenca : e.inici;
 }
 
 // Què diu la capçalera d'una fitxa que no ha acabat. La pausa passa davant
@@ -205,7 +216,7 @@ function fitxa(e, ara, sub = false) {
     // (revisor, 18-10-2026; ADR 0101).
     estat.append(element('span', 'episodi-previst', T('Previst')), ' · ');
   } else estat.append(element('span', 'episodi-actiu', T('Actiu ara')), ' · ');
-  estat.append(!fi && estatObert(e, ara) === 'previst' ? T`Comença ${moment(e.comenca)}` : quan(e, fi));
+  estat.append(!fi && estatObert(e, ara) === 'previst' ? T`Comença ${moment(e.comenca)}` : quan(e, fi, ara));
   // L'última actualització, com a «Avisos actius» (Juanjo, 17-10-2026).
   const pub = !fi && publicacioEpisodi(e);
   if (pub && pub.actualitzat) estat.append(` · ${textPublicacio(pub)}`);
