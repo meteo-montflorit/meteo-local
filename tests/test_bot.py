@@ -1477,6 +1477,21 @@ class FitxesDelRevisor(unittest.TestCase):
         AB.decideix(estat, {**dades, "riscos": [r, {**r, "clau": "ara:fred", "des_de": None}]}, ARA_R + dt.timedelta(hours=1))
         self.assertIsNone(estat["perill_comenca"])
 
+    def test_l_avis_inclos_en_un_altre_no_diu_que_continua(self):
+        # Revisor, 31-12-2026: la fitxa deia «que continua actiu» amb l'altre avís ja acabat.
+        self.assertNotIn("continua", AB.INCLOS["ca"])
+        self.assertNotIn("sigue", AB.INCLOS["es"])
+        # Les fitxes ja desades, també les que arriben de l'historial publicat, es corregeixen.
+        fitxa = lambda k: {"clau": k, "tipus": "perill", "inici": "2026-10-19T06:00+02:00", "nivell": "groc",
+                           "ca": "x", "es": "x", "fi": "2026-10-19T11:03+02:00", "fi_ca": AB.INCLOS_ABANS,
+                           "fi_es": "La AEMET lo ha incluido en otro aviso suyo, que sigue activo."}
+        ara = dt.datetime.fromisoformat("2026-10-19T21:00:00+02:00")
+        h = AB.historial({"historial": [fitxa("aemet:vent:2026-10-19T06:00:00+02:00")]}, [], ara,
+                         [fitxa("aemet:vent:2026-10-19T07:00:00+02:00")])
+        self.assertEqual(len(h), 2)
+        for e in h:
+            self.assertEqual((e["fi_ca"], e["fi_es"]), (AB.INCLOS["ca"], AB.INCLOS["es"]))
+
     def test_l_aemet_substituit_per_un_que_comenca_mes_tard(self):
         # Revisor, 19-10-2026 19:28: el de tempestes de 16 h a 8:59 (allargat) canviat a les 19:27
         # per un de 19 h a 8:59 es tancava amb «L'AEMET l'ha retirat abans d'hora».

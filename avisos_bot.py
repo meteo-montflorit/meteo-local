@@ -1083,8 +1083,12 @@ SUBSTITUIT = {"ca": "Meteocat en té avís per al Vallès Occidental: ara es mos
               "es": "Meteocat tiene aviso para el Vallès Occidental: ahora se muestra el suyo."}
 DUPLICAT = {"ca": "Era el mateix avís de Meteocat que una altra fitxa, la que continua.",
             "es": "Era el mismo aviso de Meteocat que otra ficha, la que sigue."}
-INCLOS = {"ca": "L'AEMET l'ha inclòs en un altre avís seu, que continua actiu.",
-          "es": "La AEMET lo ha incluido en otro aviso suyo, que sigue activo."}
+# La frase es desa en tancar la fitxa: no pot dir que l'altre avís «continua
+# actiu», perquè aquell també s'acaba (revisor, 31-12-2026). Les fitxes que ja
+# la duien desada es corregeixen a `historial`.
+INCLOS = {"ca": "L'AEMET l'ha inclòs en un altre avís seu.",
+          "es": "La AEMET lo ha incluido en otro aviso suyo."}
+INCLOS_ABANS = "L'AEMET l'ha inclòs en un altre avís seu, que continua actiu."
 RETIRAT = {"ca": "L'AEMET l'ha retirat abans d'hora.",
            "es": "La AEMET lo ha retirado antes de tiempo."}
 # L'AEMET no l'ha retirat: n'ha mogut les hores i ara el publica com un altre
@@ -1269,6 +1273,9 @@ def cos_avis(text):
 
 def historial(estat, nous, ahora, anterior=None):
     h = estat["historial"] = fusiona(estat.get("historial") or [], anterior)
+    for e in h:
+        if e.get("fi_ca") == INCLOS_ABANS:
+            e.update(fi_ca=INCLOS["ca"], fi_es=INCLOS["es"])
     for a in nous:
         ep = a.get("episodi")
         if not ep:

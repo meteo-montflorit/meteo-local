@@ -857,3 +857,13 @@ Si se retiró antes de empezar, queda la hora del envío. En las demás fichas n
 cambia: ahí `comenca` se recalcula con cada previsión y no sirve como comienzo
 fijo. Prueba: `tests/test_web.py`
 (`test_perill_l_avis_de_l_aemet_val_des_que_comenca`).
+
+## Cambio del 31-12-2026 (3.250.2): un aviso incluido en otro no dice que el otro sigue
+
+**Hallazgo leve del revisor de las 20:01 UTC, real.** La ficha del aviso de
+viento de AEMET de 6 a 11:03 decía «L'AEMET l'ha inclòs en un altre avís seu,
+que continua actiu», y ese otro aviso había acabado a las 17:59. La frase se
+guarda al cerrar la ficha y no se vuelve a escribir, así que ya no afirma nada
+del otro aviso: «L'AEMET l'ha inclòs en un altre avís seu.» Las fichas que la
+tenían guardada se corrigen al preparar el historial. Prueba:
+`tests/test_bot.py` (`test_l_avis_inclos_en_un_altre_no_diu_que_continua`).
