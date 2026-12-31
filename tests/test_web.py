@@ -274,7 +274,10 @@ class Web(unittest.TestCase):
         self.assertIn('cx="67.8"', dibuix("2026-12-24T17:00:00+01:00"))
         # L'estel titil·la i els focs esclaten (amb moviment reduït, quiets: estil.css).
         self.assertIn("nadal-titila", primer)
-        self.assertIn("nadal-esclat", dibuix("2026-12-31T12:00:00+01:00"))
+        focs = dibuix("2026-12-31T12:00:00+01:00")
+        self.assertIn("nadal-esclat", focs)
+        # Cada castell té el seu coet, que surt de terra (Juanjo, 31-12-2026).
+        self.assertEqual(focs.count('class="nadal-coet"'), 3)
         # Hi neva el 24 i el 25, sencers (Juanjo, 24-12-2026).
         for ara, neva in (("2026-12-23T23:59:00+01:00", False), ("2026-12-24T00:00:00+01:00", True),
                           ("2026-12-25T23:59:00+01:00", True), ("2026-12-26T00:00:00+01:00", False)):

@@ -1940,16 +1940,21 @@ const REGALS_NADAL = [
   (x, y) => `M${x} ${y + 0.6} h2.6 v2 h-2.6 Z M${x + 0.5} ${y + 0.6} l.8 -1 l.8 1 Z`,
 ];
 
-// Un castell de focs: raigs al voltant d'un punt.
-function focNadal(cx, cy, r, classe) {
-  let d = '';
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i * Math.PI) / 4 + 0.2;
-    d += `M${(cx + Math.cos(a) * r * 0.4).toFixed(1)} ${(cy + Math.sin(a) * r * 0.4).toFixed(1)}`
-      + ` L${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)} `;
+// Un coet: surt de terra (x0), puja amb el rastre i, a dalt, esclata en espurnes
+// que s'obren i cauen una mica (Juanjo, 31-12-2026: «los cohetes parecen
+// estrellas»). Cada traç té llargada 1: el moviment és el guió que hi corre (estil.css).
+function focNadal(x0, cx, cy, r, n) {
+  let raigs = '';
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i * Math.PI) / 6 + 0.2;
+    const abast = r * (i % 2 ? 0.72 : 1);
+    const [dx, dy] = [Math.cos(a) * abast, Math.sin(a) * abast];
+    raigs += `<path pathLength="1" d="M${cx} ${cy} Q${(cx + dx * 0.6).toFixed(1)} ${(cy + dy * 0.7).toFixed(1)}`
+      + ` ${(cx + dx).toFixed(1)} ${(cy + dy + r * 0.22).toFixed(1)}"/>`;
   }
-  return `<g class="nadal-esclat ${classe}"><path class="nadal-foc ${classe}" d="${d}"/>`
-    + `<circle class="nadal-foc-punt ${classe}" cx="${cx}" cy="${cy}" r=".9"/></g>`;
+  return `<g class="nadal-foc nadal-foc-${n}">`
+    + `<path class="nadal-coet" pathLength="1" d="M${x0} 45 Q${x0} ${(cy + 12).toFixed(1)} ${cx} ${cy}"/>`
+    + `<g class="nadal-esclat">${raigs}</g></g>`;
 }
 
 // La neu: dues capes de flocs, una de més lenta i petita. Cada capa es dibuixa
@@ -1984,7 +1989,8 @@ function dibuixNadal(e) {
     + '<g class="nadal-bola"><circle cx="17.5" cy="13" r="1.1"/><circle cx="13" cy="20" r="1.4"/>'
     + '<circle cx="20" cy="29" r="1.4"/><circle cx="11" cy="33" r="1.4"/></g>';
   if (e.focs) {
-    s += focNadal(36, 8, 5, 'nadal-foc-1') + focNadal(58, 6, 4, 'nadal-foc-2')
+    // Un entre l'avet i el portal i dos a la dreta, on el 31 i l'1 no hi ha ningú.
+    s += focNadal(33, 34.5, 8, 6.5, 1) + focNadal(112, 109, 14, 10, 2) + focNadal(125, 128, 11, 9, 3)
       + `<text class="nadal-any" x="47" y="21" text-anchor="middle">${e.any}</text>`;
   }
   // L'estel, amb la cua cap a l'orient, d'on ve i d'on vénen els Reis: més

@@ -1,6 +1,7 @@
 # 134. Un belén pequeño en las fiestas
 
-13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0) y el 24-12-2026 (3.248.0 y 3.248.1)
+13-12-2026 · Aceptado · 3.245.0 · Revisado el 14-12-2026 (3.246.0), el 24-12-2026 (3.248.0 y 3.248.1)
+y el 31-12-2026 (3.250.0)
 
 ## Contexto
 
@@ -56,8 +57,13 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - **Que no esté quieto** (Juanjo, 14-12-2026: «la estrella podria ser
   titilante y los fuegos de año nuevo. no digo que sea una pelicula sino
   solamente que no se vea estatico»): la estrella titila (se encoge y se
-  apaga un poco cada 2,2 segundos, con su halo) y los dos fuegos estallan por
-  turnos, cada 2,4 segundos. El 24 y el 25, además, cae la nieve. Lo demás, quieto. Con «reducir el movimiento»
+  apaga un poco cada 2,2 segundos, con su halo) y los tres cohetes suben desde
+  el suelo con su rastro y estallan arriba en chispas que se abren y caen un
+  poco, por turnos, cada 3,9 segundos. Hasta la 3.249.1 eran dos estallidos
+  fijos en el cielo, y a Juanjo le parecieron estrellas (31-12-2026: «se podria
+  hacer que salgan de abajo y exploten luego?»). Uno sale entre el abeto y el
+  portal y dos a la derecha, donde esos días aún no están los Reyes; el número
+  y el sitio los puso el agente. El 24 y el 25, además, cae la nieve. Lo demás, quieto. Con «reducir el movimiento»
   en el sistema (`prefers-reduced-motion`), nada se mueve.
 - Las figuras, del color del texto (oscuras en el tema claro, blancas en el
   oscuro); la estrella, las coronas y los regalos, dorados. La página lo mira
@@ -84,6 +90,9 @@ tarde, los Reyes; con las felicitaciones propuestas.
 - El widget de Android no cambia: no lleva la cabecera.
 
 ## Validación
+
+3.250.0: dieciséis instantes del ciclo de los cohetes, en claro y en oscuro, en
+Chromium, Firefox y WebKit, y la portada en móvil, tableta y ordenador.
 
 3.248.1: captura del 24 a las 17:15, en claro y en oscuro, en ordenador y
 móvil.

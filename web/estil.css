@@ -135,9 +135,9 @@ a { color: var(--enllac); }
    color del text; l'estel i les corones, daurats. */
 .nadal { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: .5rem; color: var(--text);
   --nadal-or: #b7791f; --nadal-verd: #2f7d4a; --nadal-tronc: #7a4a24; --nadal-bola: #c0392b;
-  --nadal-foc-1: #d9480f; --nadal-foc-2: #1d4ed8; --nadal-neu: #5b96d6; }
+  --nadal-foc-1: #d9480f; --nadal-foc-2: #1d4ed8; --nadal-foc-3: #a21caf; --nadal-neu: #5b96d6; }
 :root[data-theme="dark"] .nadal { --nadal-or: #f2c14e; --nadal-verd: #5fb37a; --nadal-tronc: #b07a4f;
-  --nadal-bola: #ff7a6b; --nadal-foc-1: #ff8a4c; --nadal-foc-2: #7fb0ff; --nadal-neu: #fff; }
+  --nadal-bola: #ff7a6b; --nadal-foc-1: #ff8a4c; --nadal-foc-2: #7fb0ff; --nadal-foc-3: #f0a3ff; --nadal-neu: #fff; }
 .nadal svg { display: block; flex: none; height: 3.1rem; width: auto; max-width: 100%; }
 .nadal-text { color: var(--suau); }
 @media (min-width: 40.01rem) {
@@ -161,10 +161,12 @@ a { color: var(--enllac); }
 .nadal-terra { fill: none; stroke: currentColor; stroke-width: .8; opacity: .3; }
 .nadal-any { fill: var(--nadal-or); font: 800 8.5px Figtree, system-ui, sans-serif; letter-spacing: .2px; }
 .nadal-foc { fill: none; stroke-width: 1.1; stroke-linecap: round; }
-.nadal-foc.nadal-foc-1 { stroke: var(--nadal-foc-1); }
-.nadal-foc.nadal-foc-2 { stroke: var(--nadal-foc-2); }
-.nadal-foc-punt.nadal-foc-1 { fill: var(--nadal-foc-1); }
-.nadal-foc-punt.nadal-foc-2 { fill: var(--nadal-foc-2); }
+.nadal-foc-1 { stroke: var(--nadal-foc-1); }
+.nadal-foc-2 { stroke: var(--nadal-foc-2); }
+.nadal-foc-3 { stroke: var(--nadal-foc-3); }
+/* Quiet (moviment reduït): l'esclat obert i, a sota, el rastre tènue del coet. */
+.nadal-coet { opacity: .3; }
+.nadal-esclat path { stroke-dasharray: .6 2; stroke-dashoffset: -.4; }
 /* La neu del 24 i el 25: blanca sobre fosc i blava sobre clar, on la blanca no es veuria. */
 .nadal-neu { fill: var(--nadal-neu); }
 .nadal-flocs-1 { opacity: .7; }
@@ -173,19 +175,30 @@ a { color: var(--enllac); }
 /* Que no sigui quiet (Juanjo, 14-12-2026: «no digo que sea una pelicula sino
    solamente que no se vea estatico»): l'estel titil·la i els focs esclaten. */
 @media (prefers-reduced-motion: no-preference) {
-  .nadal-titila, .nadal-titila-halo, .nadal-esclat { transform-box: fill-box; transform-origin: center; }
+  .nadal-titila, .nadal-titila-halo { transform-box: fill-box; transform-origin: center; }
   .nadal-titila { animation: nadal-titila 2.2s ease-in-out infinite; }
   .nadal-titila-halo { animation: nadal-halo 2.2s ease-in-out infinite; }
-  .nadal-esclat { animation: nadal-esclat 2.4s ease-out infinite both; }
-  .nadal-esclat.nadal-foc-2 { animation-delay: -1.2s; }
+  .nadal-coet { stroke-dasharray: .22 2; animation: nadal-coet 3.9s linear infinite both; }
+  .nadal-esclat path { animation: nadal-esclat 3.9s linear infinite both; }
+  .nadal-foc-2 path { animation-delay: -2.6s; }
+  .nadal-foc-3 path { animation-delay: -1.3s; }
   .nadal-flocs { animation: nadal-neva 11s linear infinite; }
   .nadal-flocs-2 { animation-duration: 7s; }
 }
 @keyframes nadal-neva { to { transform: translate(-6px, 46px); } }
 @keyframes nadal-titila { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .45; } }
 @keyframes nadal-halo { 0%, 100% { transform: scale(1.25); opacity: .35; } 50% { transform: scale(.7); opacity: .05; } }
-@keyframes nadal-esclat { 0% { transform: scale(.15); opacity: 0; } 12% { opacity: 1; } 55% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1.12); opacity: 0; } }
+@keyframes nadal-coet {
+  0% { stroke-dashoffset: .2; opacity: 1; animation-timing-function: cubic-bezier(.2, .6, .5, 1); }
+  32% { stroke-dashoffset: -.8; opacity: 1; }
+  36%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes nadal-esclat {
+  0%, 32% { stroke-dasharray: .05 2; stroke-dashoffset: 0; opacity: 0; }
+  33% { stroke-dasharray: .05 2; stroke-dashoffset: 0; opacity: 1; animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+  58% { stroke-dasharray: .5 2; stroke-dashoffset: -.45; opacity: 1; }
+  80%, 100% { stroke-dasharray: .08 2; stroke-dashoffset: -.92; opacity: 0; }
+}
 /* El menú ⋮ (comu.menuMes), al mòbil i a l'ordinador (des de la 3.165.0): al
    costat del títol, compartir, la campana i ⋮; la resta (l'ajuda,
    «Fiabilitat», l'idioma i el tema), a dins. Abans la botonera anava en una fila
