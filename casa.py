@@ -119,12 +119,12 @@ def modelos(desde, errors=None):
     # sale de los demás.
     for m in NV.MODELS_APART:
         q = urllib.parse.urlencode({
-            "latitude": C.CASA[0], "longitude": C.CASA[1], "hourly": "cloud_cover,cloud_cover_low",
+            "latitude": C.CASA[0], "longitude": C.CASA[1], "hourly": "cloud_cover,cloud_cover_low,shortwave_radiation",
             "models": m, "timezone": P.TZ, "start_date": dias[0], "end_date": dias[1]})
         try:
             nv = P.horas_locales(json.loads(P.get_reintenta(f"https://api.open-meteo.com/v1/forecast?{q}")))["hourly"]
             if nv.get("time") == h.get("time"):
-                for camp in ("cloud_cover", "cloud_cover_low"):
+                for camp in ("cloud_cover", "cloud_cover_low", "shortwave_radiation"):
                     serie = nv.get(camp) or nv.get(f"{camp}_{m}")
                     if serie:
                         h[f"{camp}_{m}"] = serie
@@ -552,19 +552,23 @@ def variables_hora(desde, h, prob, i, prever):
     # más (ADR 0088).
     d.update({f"nuvols_{nom}": v for nom, v in NV.valors_hora(h, i).items()})
     d.update({f"nuvols_baixos_{nom}": v for nom, v in NV.valors_hora(h, i, "cloud_cover_low").items()})
+    # Y el sol que esperan en el suelo, de donde sale el cielo de día.
+    d.update({f"radiacio_{nom}": v for nom, v in NV.valors_hora(h, i, "shortwave_radiation").items()})
     d.update(prever or {})
     return d
 
 
 def previsio(desde, h, e, avisos, model=None, casa=None, nc=None, planes=None, riera=None, veines=None,
-             nuvols_ara=None):
+             nuvols_ara=None, sol_ara=None):
     """Una fila por tramo de una hora («de 10 a 11»), de la hora actual a 24
     horas después como mínimo, hasta las 21 h de mañana y acabando un tramo
     del día (FI_TRAMS). Open-Meteo da la lluvia acumulada en la hora anterior: el
     tramo de 10 a 11 se lee en la hora 11:00, y los demás valores también.
     nuvols_ara: las nubes bajas que observa ahora el aeropuerto de Sabadell
     (nuvols.ara), que mandan en la hora en curso; las de encima, de los
-    modelos (nuvols.cel_ara, ADR 0088)."""
+    modelos. sol_ara: la parte del sol que acaba de medir Sant Cugat
+    (nuvols.sol_ara). De día, el cielo sale del sol que esperan los modelos
+    (nuvols.cel, ADR 0088)."""
     prob = prob_ensemble(e)
     llueve_ahora = llueve_ahora_en(casa, veines)
     prever = al_prever(desde, h, casa, riera, veines)
@@ -645,8 +649,7 @@ def previsio(desde, h, e, avisos, model=None, casa=None, nc=None, planes=None, r
             "segons_radar": segun_radar and not plou_ara and not segun_estacion,
             "radar": radar,
             "avisos": avisos_mostrats(ini, fin, avisos),
-            "nuvols": (NV.cel_ara(nuvols_ara, h, i) if n == 0 and nuvols_ara is not None
-                       else NV.mescla(NV.valors_hora(h, i))),
+            "nuvols": NV.cel(h, i, t, nuvols_ara, sol_ara) if n == 0 else NV.cel(h, i, t),
             "codi": valor("weather_code", i),
             "vent": vent_hora(h, i), "ratxa": ratxa_modelos(h, i),
             # La de cada model fi, perquè l'avís de vent fort digui quants la
@@ -707,7 +710,7 @@ def filas_registro(desde, h, e, mostradas, casa=None, avisos=None, planes=None, 
     return filas
 
 
-def previsio_anterior(origen, avisos, casa=None, veines=None, nuvols_ara=None):
+def previsio_anterior(origen, avisos, casa=None, veines=None, nuvols_ara=None, sol_ara=None):
     """Las horas que aún no han pasado de la última previsión buena, con los
     avisos, la lluvia y el cielo de ahora. None si no la hay o tiene más de
     CASA_PREVISION_ANTERIOR_MAX_H horas."""
@@ -744,6 +747,8 @@ def previsio_anterior(origen, avisos, casa=None, veines=None, nuvols_ara=None):
         # Sin modelos, las nubes de encima son las de la previsión anterior.
         if n == 0 and nuvols_ara is not None:
             f["nuvols"] = max(nuvols_ara, f.get("nuvols") or 0)
+        if n == 0:
+            f["nuvols"] = NV.amb_sol(f.get("nuvols"), fin, sol_ara)
     return {"hores": hores, "previsio_de": de, "aprenentatge": antes.get("aprenentatge")}
 
 
@@ -1071,12 +1076,18 @@ def recoger(anterior=None):
     except Exception as ex:
         print("No he pogut llegir el METAR de Sabadell:", ex, file=sys.stderr)
     nuvols_ara = NV.ara(metars, P.AHORA)
+    # El sol que acaba de medir la estación de Meteocat de Sant Cugat.
+    sol_ara = None
+    try:
+        sol_ara = NV.sol_ara(P.files_meteocat(NV.ESTACIO_SOL), P.AHORA)
+    except Exception as ex:
+        print("No he pogut llegir el sol de Sant Cugat:", ex, file=sys.stderr)
     try:
         h, e = modelos(P.AHORA, salida["errors"])
         model = A.carrega()
         salida["aprenentatge"] = A.resum_pagina(model)
         salida["hores"] = previsio(P.AHORA, h, e, avisos, model, casa, nc, planes, salida.get("riera"), veines,
-                                   nuvols_ara)
+                                   nuvols_ara, sol_ara)
         PA.a_les_hores(salida["hores"], taula_alta, PA.ajust_nit())
         if R.hay_registro():
             try:
@@ -1091,7 +1102,7 @@ def recoger(anterior=None):
         salida["errors"].append(f"previsió: {ex}")
         print("Sense previsió nova:", ex, file=sys.stderr)
         # Sin modelos: la última previsión buena, si es reciente, avisando.
-        antes = previsio_anterior(anterior, avisos, casa, veines, nuvols_ara)
+        antes = previsio_anterior(anterior, avisos, casa, veines, nuvols_ara, sol_ara)
         if antes:
             salida.update(antes)
     # L'estat únic de la pluja (ADR 0101): el que diuen la portada, el radar,

@@ -437,6 +437,23 @@ class Web(unittest.TestCase):
         self.assertEqual(cel("2026-10-21T18:45:00+02:00", 95, plou=True), {"fons": "albapluja", "dibuix": "rain"})
         self.assertEqual(moments[:2] + moments[-3:], ["dia", "dia", "alba", "alba", "alba"])
 
+    def test_de_dia_la_targeta_diu_el_cel_d_ara(self):
+        # Juanjo, 01-01-2027: feia sol i la targeta deia «cobert», la mitjana fins a les 21 h (ADR 0121).
+        def fila(h, nuvols, **mes):
+            return {"hora": f"2027-01-01T{h:02d}:00+01:00", "fins": f"2027-01-01T{h + 1:02d}:00+01:00", "probabilitat": 0,
+                    "pluja_mm": 0, "nuvols": nuvols, "vent": 0, "avisos": [], "temperatura": 11, "codi": 3, **mes}
+        hores = json.dumps([fila(13, 44)] + [fila(h, 95) for h in range(14, 23)])
+        frase = lambda ara, hs=hores: self.avalua(ara, f"fraseAra({hs}, new Date())")  # noqa: E731
+        cel = lambda ara: self.avalua(ara, f"celPortada({hores}, false, null, new Date()).fons")  # noqa: E731
+        self.assertEqual(frase("2027-01-01T13:50:00+01:00"),
+                         "Ara, poc ennuvolat; aquesta tarda i aquesta nit, fresc i cobert.")
+        self.assertEqual(cel("2027-01-01T13:50:00+01:00"), "poc")
+        # Si ara és com la tarda, o amb el sol baix, la frase de sempre.
+        self.assertEqual(frase("2027-01-01T14:10:00+01:00"), "Aquesta tarda i aquesta nit, fresc i cobert.")
+        self.assertEqual(cel("2027-01-01T14:10:00+01:00"), "cobert")
+        nit = json.dumps([fila(18, 10)] + [fila(h, 95) for h in range(19, 23)])
+        self.assertEqual(frase("2027-01-01T18:30:00+01:00", nit)[:3], "Aqu")
+
     def test_l_hora_del_sol_a_l_alba_i_a_la_posta(self):
         # Juanjo, 25-10-2026: a sota del dibuix, abans i després.
         sol = json.dumps([{"dia": "2026-10-25", "sortida": "2026-10-25T07:14", "posta": "2026-10-25T17:55"}])

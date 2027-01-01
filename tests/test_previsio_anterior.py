@@ -61,6 +61,23 @@ class PrevisioAnterior(unittest.TestCase):
         self.assertIsNone(casa.previsio_anterior(None, []))
         self.assertIsNone(casa.previsio_anterior("/no/existeix.json", []))
 
+    def test_nuvols_de_ara_sense_models(self):
+        # Sin modelos, las nubes bajas observadas no quitan las de encima que
+        # daba la previsión anterior (ADR 0088).
+        files = [dict(fila("2026-10-05T20:00"), nuvols=89), dict(fila("2026-10-05T21:00"), nuvols=60)]
+        antes = {"generat": "2026-10-05T19:27+02:00", "hores": files}
+        r = casa.previsio_anterior(guarda(antes), [], nuvols_ara=19)
+        self.assertEqual([f["nuvols"] for f in r["hores"]], [89, 60])
+        r = casa.previsio_anterior(guarda(antes), [], nuvols_ara=100)
+        self.assertEqual([f["nuvols"] for f in r["hores"]], [100, 60])
+
+    def test_sol_de_ara_sense_models(self):
+        # Si acaba de medirse sol, tampoco la previsión anterior da «cobert».
+        files = [dict(fila("2026-10-05T12:00"), nuvols=89), dict(fila("2026-10-05T13:00"), nuvols=60)]
+        antes = {"generat": "2026-10-05T11:27+02:00", "hores": files}
+        P.AHORA = dt.datetime(2026, 10, 5, 11, 37).astimezone()
+        r = casa.previsio_anterior(guarda(antes), [], nuvols_ara=0, sol_ara=0.95)
+        self.assertEqual([f["nuvols"] for f in r["hores"]], [44, 60])
 
 
 class TemperaturaDelTram(unittest.TestCase):
@@ -191,13 +208,3 @@ class AvisosDeAbans(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_nuvols_de_ara_sense_models(self):
-        # Sin modelos, las nubes bajas observadas no quitan las de encima que
-        # daba la previsión anterior (ADR 0088).
-        files = [dict(fila("2026-10-05T20:00"), nuvols=89), dict(fila("2026-10-05T21:00"), nuvols=60)]
-        antes = {"generat": "2026-10-05T19:27+02:00", "hores": files}
-        r = casa.previsio_anterior(guarda(antes), [], nuvols_ara=19)
-        self.assertEqual([f["nuvols"] for f in r["hores"]], [89, 60])
-        r = casa.previsio_anterior(guarda(antes), [], nuvols_ara=100)
-        self.assertEqual([f["nuvols"] for f in r["hores"]], [100, 60])

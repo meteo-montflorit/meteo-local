@@ -129,6 +129,70 @@ class Mescla(unittest.TestCase):
                          (14, 89, 17, 100))
 
 
+def _hora(nuvols, radiacio, baixos=0):
+    """La respuesta de Open-Meteo para una hora, igual en los cuatro modelos."""
+    h = {}
+    for m in NV.MODELS.values():
+        h[f"cloud_cover_{m}"], h[f"cloud_cover_low_{m}"] = [nuvols], [baixos]
+        h[f"shortwave_radiation_{m}"] = [radiacio]
+    return h
+
+
+class SolDeDia(unittest.TestCase):
+    """De día, las nubes cuentan por el sol que tapan (ADR 0088, 01-01-2027)."""
+    MIGDIA, NIT = "2027-01-01T12:00Z", "2027-01-01T20:00Z"
+
+    def setUp(self):
+        p = mock.patch.object(NV, "PESOS", "/no/existeix.json")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_el_sol_de_montflorit(self):
+        t = dt.datetime(2027, 1, 1, 12, 0, tzinfo=dt.timezone.utc)
+        self.assertAlmostEqual(NV.altura_sol(t), 25.5, delta=0.3)     # 90 - 41,5 - 23
+        self.assertAlmostEqual(NV.sol_sere(t), 414, delta=6)
+        self.assertEqual(NV.sol_sere(t.replace(hour=22)), 0)
+
+    def test_kasten_i_czeplak(self):
+        self.assertEqual(NV.tapat_segons_sol(1.05), 0)
+        self.assertEqual(NV.tapat_segons_sol(0.2), 100)
+        for n in (0.3, 0.6, 0.9):
+            self.assertAlmostEqual(NV.tapat_segons_sol(1 - 0.75 * n ** 3.4), 100 * n)
+
+    def test_nuvols_alts_que_deixen_passar_el_sol(self):
+        # 01-01-2027: los modelos, 89-98 % de nubes altas, y sol pleno.
+        self.assertLess(NV.cel(_hora(98, 375), 0, self.MIGDIA), 70)
+        self.assertEqual(NV.cel(_hora(98, 375), 0, self.MIGDIA, baixos=0, sol=1.03), 44)
+
+    def test_un_dia_gris_segueix_cobert(self):
+        self.assertEqual(NV.cel(_hora(100, 60), 0, self.MIGDIA), 100)
+        self.assertEqual(NV.cel(_hora(100, 60), 0, self.MIGDIA, baixos=100, sol=0.2), 100)
+
+    def test_el_sol_no_hi_afegeix_nuvols(self):
+        # Sin nubes, un poco menos de sol que el de la fórmula no da nubes.
+        self.assertEqual(NV.cel(_hora(4, 370), 0, self.MIGDIA), 4)
+
+    def test_els_baixos_de_sabadell_segueixen_comptant(self):
+        self.assertEqual(NV.cel(_hora(98, 400), 0, self.MIGDIA, baixos=75), 75)
+
+    def test_de_nit_com_sempre(self):
+        self.assertEqual(NV.cel(_hora(98, 0), 0, self.NIT), 98)
+        self.assertEqual(NV.cel(_hora(98, 0), 0, self.NIT, baixos=0, sol=1.0), 98)
+        self.assertEqual(NV.cel({"cloud_cover_icon_eu": [60]}, 0, self.MIGDIA), 60)   # sin radiación
+
+    def test_el_sol_mesurat_a_sant_cugat(self):
+        ini = dt.datetime(2027, 1, 1, 12, 0, tzinfo=dt.timezone.utc)
+        mitja = dt.timedelta(minutes=30)
+        files = [(ini - mitja, {"RSW/m2": "200"}), (ini, {"PPTmm": "0.0", "RSW/m2": "407"})]
+        self.assertAlmostEqual(NV.sol_ara(files, ini + dt.timedelta(minutes=46)), 0.99, delta=0.02)
+        self.assertIsNone(NV.sol_ara(files, ini + dt.timedelta(minutes=95)))      # vieja
+        files[1][1]["RSW/m2"] = "(s/d)"
+        self.assertAlmostEqual(NV.sol_ara(files, ini + dt.timedelta(minutes=46)), 0.48, delta=0.02)
+        nit = [(ini.replace(hour=20), {"RSW/m2": "0"})]
+        self.assertIsNone(NV.sol_ara(nit, ini.replace(hour=20, minute=40)))
+        self.assertIsNone(NV.sol_ara([], ini))
+
+
 class Ajust(unittest.TestCase):
     def test_recupera_els_pesos(self):
         rng = np.random.default_rng(1)

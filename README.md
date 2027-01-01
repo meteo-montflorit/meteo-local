@@ -150,7 +150,9 @@ Fuentes de la previsión:
    cada día; la página no lo muestra (ADR 0064). Las nubes,
    del METAR del aeropuerto de Sabadell, cada media hora, para las nubes bajas
    de la hora en curso (las altas, que el METAR no da, salen de los modelos) y
-   para elegir qué mezcla de modelos acierta más (ADR 0088).
+   para elegir qué mezcla de modelos acierta más (ADR 0088). El sol que mide
+   Sant Cugat cada media hora limita el cielo de la hora en curso: si acaba
+   de hacer sol, no pasa de «poc ennuvolat».
 2. **Radar** de RainViewer o de Meteocat: una comparación diaria decide cuál
    acierta más, y se usa la imagen de esa salvo que sea más vieja que la de
    la otra (con Meteocat, hasta 15 minutos más vieja; ADR 0026).

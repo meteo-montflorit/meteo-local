@@ -98,8 +98,10 @@ inclúyelas si son reales, explicando por qué.
   grados no es un error de la web (el 19-11-2026, de 3 a 7 h, «15 °C»
   vecinas frente a 18 previstos; al volver, la estación midió 17,4).
 - La radiación y el UV medidos por la estación de casa no te llegan: el
-  sensor está a la sombra (ADR 0126). El cielo «Serè» sale del satélite, de
-  Sabadell y de los modelos, y el UV de los consejos es el previsto.
+  sensor está a la sombra (ADR 0126). El cielo sale de los modelos, de
+  Sabadell y, en la hora en curso, del sol medido en Sant Cugat; de día, las
+  nubes solo cuentan por el sol que tapan (ADR 0088): puede haber nubes altas
+  previstas y salir «poc ennuvolat». El UV de los consejos es el previsto.
 - «Plugim segons el radar» (`pluja_ara.plugim`) sale cuando los dos radares
   ven ecos débiles extendidos sobre el barrio y ninguna estación mide lluvia:
   el pluviómetro no recoge la llovizna. No es una contradicción que las

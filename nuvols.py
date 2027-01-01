@@ -9,6 +9,13 @@ tapado). Ahora es la media ponderada de cuatro modelos (MODELS), y en la hora
 en curso manda lo observado en las nubes bajas, las que da el aeropuerto; las
 de encima siguen siendo las de los modelos (cel_ara).
 
+Desde la 3.251.0, todo eso vale de noche y con el sol bajo. De día, el cielo
+es lo que las nubes tapan el sol (cel_sol): sale de la radiación que los
+modelos esperan en el suelo, porque unas nubes altas y finas cuentan como
+cielo tapado y dejan pasar todo el sol (el 01-01-2027, «cobert» con sol
+pleno). En la hora en curso, además, si la estación de Meteocat de Sant Cugat
+acaba de medir sol, no pasa de «poc ennuvolat» (sol_ara).
+
 La observación es el METAR del aeropuerto de Sabadell (LELL, a unos 7 km),
 cada media hora, día y noche, leído del servicio público de la NOAA
 (aviationweather.gov): cuánto cielo tapa cada capa, en octavos. El cielo
@@ -36,6 +43,7 @@ import datetime as dt
 import glob
 import itertools
 import json
+import math
 import os
 import subprocess
 import sys
@@ -43,7 +51,9 @@ import sys
 import numpy as np
 
 import hora as H
+import lluna
 import remostreig as R
+from tercers import astronomy as Astro
 
 DIR = os.environ.get("REGISTRE_DIR", "/estat/registre")
 APRENENTATGE = os.environ.get("APRENENTATGE_DIR", "/estat/aprenentatge")
@@ -65,6 +75,13 @@ OCTAUS = {"FEW": 1.5, "SCT": 3.5, "BKN": 6, "OVC": 8, "OVX": 8, "VV": 8}
 SENSE_CAPES = ("CAVOK", "NSC", "NCD", "SKC", "CLR")
 # Una observación de más de estos minutos ya no vale para la hora en curso.
 ARA_MAX_MIN = 45
+
+# De dia, el cel segons el sol que arriba a terra (cel_sol, ADR 0088).
+ALTURA_SOL_MIN = 7       # graus al mig de l'hora; amb el sol més baix, els núvols dels models
+SOL_DIRECTE = 0.85       # part del sol d'un cel serè des de la qual fa sol
+CEL_AMB_SOL = 44         # si acaba de fer sol, com a molt «poc ennuvolat» (menys del 45 %)
+SOL_MAX_MIN = 60         # la mitja hora mesurada, acabada fa com a molt aquests minuts
+ESTACIO_SOL = "XV"       # Sant Cugat - CAR: la de casa és a l'ombra
 
 DIES = 30
 MIN_HORES = 300          # horas observadas con los cuatro modelos, como mínimo
@@ -215,6 +232,90 @@ def cel_ara(baixos, h, i):
     tot, baix = valors_hora(h, i), valors_hora(h, i, "cloud_cover_low")
     sobre = mescla({nom: per_sobre(tot[nom], baix[nom]) for nom in MODELS})
     return baixos if sobre is None else max(baixos, sobre)
+
+
+# --- De día, lo que las nubes tapan el sol ------------------------------------------
+
+def altura_sol(t):
+    """Los grados del sol sobre el horizonte en el momento t."""
+    temps = lluna.temps(H.utc(t))
+    eq = Astro.Equator(Astro.Body.Sun, temps, lluna.OBSERVADOR, True, True)
+    return Astro.Horizon(temps, lluna.OBSERVADOR, eq.ra, eq.dec, Astro.Refraction.Airless).altitude
+
+
+def sol_sere(t):
+    """La radiación (W/m²) que llegaría al suelo en el momento t con el cielo
+    despejado: la fórmula de Haurwitz (1945), que solo pide la altura del sol."""
+    s = math.sin(math.radians(altura_sol(t)))
+    return 1098 * s * math.exp(-0.057 / s) if s > 0 else 0.0
+
+
+def es_dia(fin):
+    """Si en la hora que acaba en fin el sol está bastante alto para saber el
+    cielo por la radiación."""
+    return altura_sol(H.utc(fin) - dt.timedelta(minutes=30)) >= ALTURA_SOL_MIN
+
+
+def tapat_segons_sol(k):
+    """El % de cielo tapado que deja pasar la parte k del sol de un cielo
+    despejado: la fórmula de Kasten y Czeplak (1980), k = 1 - 0,75 n^3,4, al
+    revés. Con el 90 % del sol, 55; con el 25 % o menos, 100."""
+    return 100 * min(1.0, max(0.0, (1 - k) / 0.75)) ** (1 / 3.4)
+
+
+def cel_sol(h, i, fin):
+    """El cielo de la hora de día que acaba en fin (la i de Open-Meteo) según
+    la radiación media que esperan los modelos, y nunca más de lo que tapan
+    sus nubes: la fórmula del cielo despejado no es exacta, y un 5 % de sol de
+    menos ya daría «mig ennuvolat» un día sereno. None de noche, con el sol
+    bajo o sin datos."""
+    if not es_dia(fin):
+        return None
+    v = [x for x in valors_hora(h, i, "shortwave_radiation").values() if x is not None]
+    if not v:
+        return None
+    # Open-Meteo da la media de la hora anterior: la del cielo despejado, igual.
+    t = H.utc(fin)
+    sere = (sol_sere(t - dt.timedelta(minutes=45)) + sol_sere(t - dt.timedelta(minutes=15))) / 2
+    sol = round(tapat_segons_sol(sum(v) / len(v) / sere))
+    nuvols = mescla(valors_hora(h, i))
+    return sol if nuvols is None else min(sol, nuvols)
+
+
+def sol_ara(files, ahora):
+    """La parte del sol de un cielo despejado que acaba de medir la estación
+    de Sant Cugat (files: prevision.files_meteocat); None sin una media hora
+    reciente con el sol bastante alto."""
+    for ini, fila in reversed(files or []):
+        v = next((x for c, x in fila.items() if c.startswith("RS")), None)
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            continue            # «(s/d)»: la media hora anterior
+        mig, fi = ini + dt.timedelta(minutes=15), ini + dt.timedelta(minutes=30)
+        if ahora - fi > dt.timedelta(minutes=SOL_MAX_MIN) or altura_sol(mig) < ALTURA_SOL_MIN:
+            return None
+        return v / sol_sere(mig)
+    return None
+
+
+def amb_sol(nuvols, fin, sol):
+    """El cielo de la hora en curso sin pasar de «poc ennuvolat» si acaba de
+    medirse sol (sol_ara) y la hora es de día."""
+    if nuvols is None or sol is None or sol < SOL_DIRECTE or not es_dia(fin):
+        return nuvols
+    return min(nuvols, CEL_AMB_SOL)
+
+
+def cel(h, i, fin, baixos=None, sol=None):
+    """El % de cielo de la hora que acaba en fin. baixos (ara) y sol (sol_ara),
+    solo para la hora en curso: lo observado."""
+    v = cel_sol(h, i, fin)
+    if v is None:
+        v = mescla(valors_hora(h, i)) if baixos is None else cel_ara(baixos, h, i)
+    elif baixos is not None:
+        v = max(v, baixos)
+    return amb_sol(v, fin, sol)
 
 
 # --- La comparación diaria ---------------------------------------------------------

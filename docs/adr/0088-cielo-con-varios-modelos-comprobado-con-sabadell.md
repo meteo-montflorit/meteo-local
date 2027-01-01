@@ -41,6 +41,11 @@ observado.
   (`nuvols.cel_ara`, desde la 3.189.0; ver el apartado del 22-10-2026). Sin
   modelos, en la previsión de reserva, las de encima son las de la previsión
   anterior.
+- **De día, las nubes cuentan por el sol que tapan** (desde la 3.251.0,
+  `nuvols.cel`): el cielo no pasa del que corresponde a la radiación que los
+  modelos esperan en el suelo, y si la estación de Meteocat de Sant Cugat
+  acaba de medir sol, la hora en curso no pasa de «poc ennuvolat». Ver el
+  apartado del 01-01-2027.
 - **Se registra todo.** Lo observado, por horas, en `registre/nuvols-sabadell.csv`
   (el %, si había capas y los METAR). Lo que daba cada modelo, todas sus
   nubes y las bajas, va en el registro de la previsión (`nuvols_<modelo>` y
@@ -226,3 +231,55 @@ salen (ICON-EU 0,59) aciertan menos, en los días siguientes, contra el
 satélite (20,4 frente a 19,2; el 0 % de los remuestreos) y contra el sol
 tapado (Brier 0,1494 frente a 0,1399; el 1 %). Lo medido no lo respalda.
 
+
+
+## Cambio del 01-01-2027 (3.251.0): de día, el sol que tapan las nubes
+
+Juanjo (01-01-2027): «Hace sol y la web meteo dice q esta cubierto. Hace una
+semana q hace esto». Esa mañana Sabadell daba CAVOK y los modelos, del 89 al
+98 % de nubes, casi todas altas y medias; la estación de Meteocat de Sant
+Cugat medía el sol de un cielo despejado (el 103 % de la fórmula). No era una
+avería: la regla del 22-10-2026 cuenta como cielo tapado unas nubes que dejan
+pasar el sol, y quien mira por la ventana ve sol.
+
+**Decisión** (el agente lo propuso con las medidas; Juanjo: «Si»):
+
+- Con el sol a 7° o más en medio de la hora, el cielo es el menor de dos: la
+  mezcla de nubes de siempre y el que corresponde a la radiación que los
+  cuatro modelos esperan en el suelo (su media), con el cielo despejado de
+  Haurwitz (1945) y la relación de Kasten y Czeplak (1980),
+  `R/R0 = 1 - 0,75 n^3,4`. Ninguna constante se ha ajustado con nuestros datos.
+- En la hora en curso, las nubes bajas de Sabadell siguen contando si tapan
+  más. Y si la última media hora medida en Sant Cugat (acabada hace 60 minutos
+  como mucho) da el 85 % del sol despejado o más, el cielo no pasa del 44 %.
+- De noche y con el sol bajo, como antes. El aprendizaje de los pesos no
+  cambia. El registro guarda la radiación de cada modelo (`radiacio_<modelo>`).
+
+**Medida** (13-10-2026 a 01-01-2027, 670 horas de la hora en curso en 80 días):
+lo que mostró la web, del registro, contra la radiación de Sant Cugat (XEMA,
+variable 36). Con sol, el 85 % o más del despejado; muy tapado, menos del 50 %.
+
+| Hora en curso | Con sol y «molt ennuvolat» o «cobert» | Muy tapado y «serè» o «poc» | Muy tapado y menos de «molt» | Horas limpias que salen «serè» |
+|---|---|---|---|---|
+| Hasta la 3.250 | 21 % | 6 % | 8 % | 109 de 122 |
+| Solo la radiación, sin el límite de las nubes | 8 % | 5 % | 12 % | 60 de 122 |
+| **La elegida** | **7 %** | **6 %** | **13 %** | **112 de 122** |
+
+Con 3, 6 y 12 horas de antelación, los fallos con sol bajan del 20-22 % al
+3-5 %; los días tapados que no llegan a «molt ennuvolat» pasan del 17-20 al
+21-24 %. Los modelos de la prueba son los del archivo de Open-Meteo, las
+primeras horas de cada pasada: con más antelación de verdad puede ir algo peor.
+
+El umbral del 85 % lo respaldan las respuestas de Juanjo del otoño (ADR 0126):
+en las 5 de «Despejado», Sant Cugat medía el 90 % o más; en las 15 de
+«Cubierto», el 75 % o menos.
+
+**Descartado**: usar solo la radiación (con un 5 % menos de sol que la fórmula,
+un día sereno salía «poc» o «mig ennuvolat»); corregir la fórmula con un 92 %
+(acierta algo más con sol y algo menos con el cielo tapado, y es una constante
+ajustada); la radiación de la estación de casa (a la sombra).
+
+**Limitaciones**: Sant Cugat está a unos 5 km; con niebla o nubes locales puede
+hacer sol allí y no aquí (la niebla va aparte, ADR 0100). La tabla de 7 días,
+del tercer día en adelante, sigue con las nubes de ECMWF. La gráfica de los
+días pasados sigue con lo observado en Sabadell.

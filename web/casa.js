@@ -370,6 +370,33 @@ function fraseCelAra(hores, ara = new Date()) {
   }).join('; ') + '.';
 }
 
+// La classe del cel, per al fons i el dibuix: «Molt ennuvolat» i «Cobert»
+// tenen la mateixa icona, i el text els separa.
+function classeCel([text, ic]) {
+  return ic === 'i-cloud-fog' ? 'boira' : ['i-sun', 'i-moon-cel'].includes(ic) ? 'sere'
+    : ['i-cloud-sun', 'i-cloud-moon'].includes(ic) ? 'poc' : text === T('Cobert') ? 'cobert' : 'nuvol';
+}
+
+// De dia, el cel de l'hora en curs, el que es veu per la finestra: el del tram
+// és la mitjana fins al final, i amb sol a les dues deia «cobert» per la
+// tarda i la nit (Juanjo, 01-01-2027: «Hace sol y la web meteo dice q esta
+// cubierto»; ADR 0121). Amb el sol baix o de nit, null: el del tram.
+function celHoraEnCurs(hores, ara = new Date()) {
+  if (alturaSol(ara) < 6) return null;
+  const f = (hores || []).find((h) => llegeixHora(h.hora) <= ara && llegeixHora(h.fins) > ara);
+  return f ? celTram([f], false) : null;
+}
+
+// La frase de dalt de la targeta: la dels trams i, si ara el cel és un altre,
+// primer el d'ara, perquè no contradigui el dibuix: «Ara, poc ennuvolat;
+// aquesta tarda, fresc i cobert; …».
+function fraseAra(hores, ara = new Date()) {
+  const frase = fraseCelAra(hores, ara);
+  const cel = frase && celHoraEnCurs(hores, ara);
+  if (!cel || classeCel(cel) === classeCel(tramsFrase(hores, ara)[0].cel)) return frase;
+  return T`Ara, ${cel[0].toLowerCase()}; ${frase.charAt(0).toLowerCase() + frase.slice(1)}`;
+}
+
 // Si hi ha avís de pluja o tempestes en les 24 hores que venen: amb els
 // models sense pluja, mana l'avís i es diu la contradicció, no «sense pluja».
 function avisDePluja(hores, ara = new Date()) {
@@ -381,7 +408,7 @@ function avisDePluja(hores, ara = new Date()) {
 // El fons d'«Ara» i el dibuix gran, segons el cel que anuncia la frase (ADR
 // 0121; Juanjo, 22-10-2026: «el fondo de esta ficha podría amoldarse a lo que
 // anuncia?», «y algún sol o nubes dibujados?», «dibujos más realistas»): el
-// cel del primer tram i, de dia, de nit o a la sortida i la posta del sol,
+// cel de l'hora en curs (de dia) o del primer tram i, de dia, de nit o a la sortida i la posta del sol,
 // segons l'altura del sol ara (de 6° sota l'horitzó a 6° sobre, l'alba i la
 // posta). Si ara plou, la pluja (o la tempesta) mana, com a la resta de la
 // portada (ADR 0101). Els dibuixos, de Meteocons (Bas Milius, MIT).
@@ -396,10 +423,7 @@ const DIBUIX_CEL = {
 function celPortada(hores, plou, radarDades, ara = new Date()) {
   const trams = tramsFrase(hores, ara);
   if (!trams.length) return null;
-  const [text, ic] = trams[0].cel;
-  // «Molt ennuvolat» i «Cobert» tenen la mateixa icona: el text els separa.
-  let cel = ic === 'i-cloud-fog' ? 'boira' : ['i-sun', 'i-moon-cel'].includes(ic) ? 'sere'
-    : ['i-cloud-sun', 'i-cloud-moon'].includes(ic) ? 'poc' : text === T('Cobert') ? 'cobert' : 'nuvol';
+  let cel = classeCel(celHoraEnCurs(hores, ara) || trams[0].cel);
   const estat = radarDades && radarDades.pluja && radarDades.pluja.estat;
   if (plou || estat === 'plou' || estat === 'radar_sobre') {
     const f = (hores || []).find((h) => new Date(h.fins) > ara);
@@ -477,7 +501,7 @@ if (typeof setInterval === 'function') {
 }
 
 function titularAra(hores, radarDades, plou, ara = new Date()) {
-  const frase = fraseCelAra(hores, ara);
+  const frase = fraseAra(hores, ara);
   if (!frase) return null;
   const div = element('div', 'titular');
   div.append(element('p', 'titular-cel', frase));
@@ -1725,7 +1749,7 @@ function taula(hores, mesurada, riscos, sol) {
   // (PROB_POSSIBLE i PROB_PLUJA; Juanjo, 13-10-2026: «alguna indicación útil»).
   // El cel, amb els llindars de celNuvols i de plujaHora (Juanjo, 13-10-2026:
   // «no hay nada sobre el cel»; ADR 0088).
-  terme(T('Cel'), T('Quina part del cel tapen els núvols: serè, menys del 20\u00a0%; poc ennuvolat, fins al 45\u00a0%; mig ennuvolat, fins al 70\u00a0%; molt ennuvolat, fins al 85\u00a0%, i cobert, més. Si la probabilitat de pluja arriba al 20\u00a0%, hi surt «possible pluja», i del 50\u00a0% amunt, la pluja. A l’hora en curs, els núvols baixos són els que s’observen a l’aeroport de Sabadell, i els alts, els dels models.'));
+  terme(T('Cel'), T('Quina part del cel tapen els núvols: serè, menys del 20\u00a0%; poc ennuvolat, fins al 45\u00a0%; mig ennuvolat, fins al 70\u00a0%; molt ennuvolat, fins al 85\u00a0%, i cobert, més. Si la probabilitat de pluja arriba al 20\u00a0%, hi surt «possible pluja», i del 50\u00a0% amunt, la pluja. De dia, els núvols només compten pel sol que tapen: si són alts i prims i el deixen passar, el cel no surt cobert. A l’hora en curs, els núvols baixos són els que s’observen a l’aeroport de Sabadell, i si a Sant Cugat s’acaba de mesurar sol, no passa de poc ennuvolat.'));
   // La sortida i la posta del sol, amb les icones tal com surten a la taula.
   if (visibles.some((f) => solHora(f.hora))) {
     const dt = element('dt', 'sol-fila');

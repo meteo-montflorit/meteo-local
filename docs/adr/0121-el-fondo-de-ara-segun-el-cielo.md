@@ -58,7 +58,8 @@ realistas» en lugar de los iconos de líneas. Pidió publicarlo el mismo día.
 
 ## Decisión
 
-- **Cielo**: el del primer tramo de la frase de arriba (`tramsFrase`, el mismo
+- **Cielo**: de día, el de la hora en curso (desde la 3.251.0, ver el final);
+  si no, el del primer tramo de la frase de arriba (`tramsFrase`, el mismo
   que dice la frase): despejado, poco nuboso, nuboso (medio o muy nuboso),
   cubierto o niebla. Si ahora llueve (medido o con el radar encima), lluvia;
   con código de tormenta en la hora, tormenta. Lo mismo que dice el resto de
@@ -190,3 +191,22 @@ Validación: con los datos publicados, Chromium, Firefox y WebKit, a 1280, 820,
 despejado, alba despejada, noche y tormenta, y con el dibujo del sol (el más
 grande, que no se sale de la tarjeta). Sin errores ni desbordamiento; axe-core
 sin incidencias en claro y oscuro, en el ordenador y el móvil.
+
+## Cambio del 01-01-2027 (3.251.0): de día, el cielo de la hora en curso
+
+Juanjo: «Hace sol y la web meteo dice q esta cubierto». Además de contar como
+cubierto unas nubes que no tapaban el sol (ADR 0088), la tarjeta usaba el cielo
+del primer tramo, que es la media hasta las 21 h: a las 13:50, con la hora en
+curso ya en «poc ennuvolat», seguía con el fondo y el dibujo de «cobert» por la
+tarde y la noche que venían.
+
+- Con el sol a 6° o más, el fondo y el dibujo son los de la hora en curso
+  (`celHoraEnCurs`). Con el sol más bajo y de noche, los del primer tramo.
+- Si ese cielo no es el del tramo, la frase empieza por él (`fraseAra`): «Ara,
+  poc ennuvolat; aquesta tarda, fresc i cobert; …». Así el dibujo no contradice
+  la frase (ADR 0101). Si es el mismo, la frase no cambia.
+- El widget de Android usa la misma tarjeta (`giny.js`) y cambia igual. La
+  frase del bot («Avui») habla de los tramos del día, no de ahora, y no cambia.
+
+Validación: `test_de_dia_la_targeta_diu_el_cel_d_ara` y la web en local con los
+datos del momento, en Chromium, Firefox y WebKit.

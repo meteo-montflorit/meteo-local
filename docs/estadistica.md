@@ -729,9 +729,10 @@ Para cada hora, en este orden (`casa.py`, `previsio`):
    menos 30 minutos de la hora. Nunca baja nada. Estas cifras llevan «†».
 6. **Lo medido manda**: si casa ha recogido lluvia en los últimos 15
    minutos, la primera hora es «Plou ara» con el 100 %.
-7. **Cielo**: la mezcla de las nubes de cuatro modelos; en la primera hora,
-   lo observado en el aeropuerto de Sabadell si ve capas de nubes (apartado 8,
-   «Qué modelos dan el cielo»).
+7. **Cielo**: la mezcla de las nubes de cuatro modelos, que de día solo
+   cuentan por el sol que tapan; en la primera hora, también las nubes bajas
+   observadas en Sabadell y el sol medido en Sant Cugat (apartado 8, «Qué
+   modelos dan el cielo»).
 
 **Cuántas horas.** Desde la versión 3.40.0 (ADR 0041), la tabla llega a 24
 horas como mínimo y hasta las 21 h de mañana. Acaba siempre al final de un
@@ -805,9 +806,9 @@ Meteocat (ADR 0043):
 
 - **Nubes**, por la fracción del cielo tapado: serè por debajo del 20 %, poc
   ennuvolat hasta el 45 %, mig ennuvolat hasta el 70 %, molt ennuvolat hasta
-  el 85 % y cobert por encima. La fracción es la mezcla de cuatro modelos y,
-  en la hora en curso, la que observa el aeropuerto de Sabadell si ve capas
-  de nubes (apartado 8, «Qué modelos dan el cielo»). Hasta la 3.80 era la de
+  el 85 % y cobert por encima. La fracción es la mezcla de cuatro modelos,
+  de día según el sol que tapan, y en la hora en curso cuenta también lo
+  observado en Sabadell y Sant Cugat (apartado 8, «Qué modelos dan el cielo»). Hasta la 3.80 era la de
   AROME solo. Si la lluvia de la hora llega a 0,2 mm, las
   nubes cuentan al menos como un 50 %, para que una hora con lluvia prevista
   no salga serena. De noche, la luna en lugar del sol.
@@ -918,8 +919,28 @@ n = \frac{\sum_m w_m \, n_m}{\sum_m w_m}
 ```
 
 contando solo los modelos que tienen dato. Se empieza con los cuatro al 25 %.
-En la hora en curso manda lo observado si el último informe del aeropuerto de
-Sabadell (METAR), de 45 minutos como mucho, da capas de nubes.
+En la hora en curso, las nubes bajas son las que observa el aeropuerto de
+Sabadell (METAR), si su último informe tiene 45 minutos como mucho, y las de
+encima, las de los modelos; cuenta lo que tape más.
+
+**De día, el sol que tapan** (desde la 3.251.0). Con el sol a 7° o más en
+medio de la hora, el cielo tapado es, como mucho, el que corresponde a la
+radiación $`R`$ que esperan en el suelo los modelos (la media de los cuatro).
+Con $`h`$ la altura del sol, la de un cielo despejado es la de Haurwitz
+(1945) y la relación con las nubes, la de Kasten y Czeplak (1980):
+
+```math
+R_0 = 1098 \, \sin h \; e^{-0{,}057/\sin h}, \qquad
+\frac{R}{R_0} = 1 - 0{,}75 \, n^{3{,}4}
+```
+
+de donde sale $`n_{\text{sol}}`$, y el cielo es $`\min(n, n_{\text{sol}})`$.
+Solo puede rebajar las nubes: sin ese límite, un 5 % menos de sol en la
+fórmula daba «poc» o «mig ennuvolat» en la mitad de las horas serenas. En la
+hora en curso, las nubes bajas observadas siguen contando si tapan más, y si
+la última media hora medida en Sant Cugat (acabada hace 60 minutos como mucho)
+da el 85 % de $`R_0`$ o más, el cielo no pasa del 44 %, «poc ennuvolat». La
+comprobación está en el ADR 0088.
 
 **Lo observado.** El METAR dice cuánto tapa cada capa en octavos. Se toma la
 capa que más tapa, en el punto medio de su intervalo: FEW (1-2 octavos) 19 %,
