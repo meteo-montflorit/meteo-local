@@ -498,6 +498,22 @@ class Smp(unittest.TestCase):
         self.assertIn("«Rachas máximas: 70 km/h. Viento del oeste.»", e["es"])
         self.assertNotIn("noroeste", e["ca"] + e["es"])
 
+    def test_la_fitxa_de_l_aemet_diu_fins_quan_la_cobreix_meteocat(self):
+        # 1-1-2027: la fitxa deia «de les 12 h a les 18 h» i la portada, de 13 a 18 h, perquè Meteocat
+        # havia passat a cobrir la primera hora després de publicar-la (revisor).
+        k = "aemet:vent:2027-01-02T11:00Z"
+        fitxa = {"clau": k, "tipus": "perill", "inici": "2027-01-01T00:15+01:00", "nivell": "groc", "ca": "x", "es": "x",
+                 "fins": "2027-01-02T17:59:59+01:00", "comenca": "2027-01-02T12:00+01:00"}
+        v = {"fin": fitxa["fins"], "fin_visible": fitxa["fins"], "cobert": False, "comenca": "2027-01-02T13:00+01:00"}
+        fes = lambda f, v, ara: AB.historial({"historial": [dict(f)], "aemet_vigents": {k: v}}, [],
+                                             dt.datetime.fromisoformat(ara))[0]
+        e = fes(fitxa, v, "2027-01-01T10:46:00+01:00")
+        self.assertEqual((e["comenca"], e["cobert_fins"]), (fitxa["comenca"], v["comenca"]))
+        # Meteocat retira el seu abans de començar: ja no es diu. Un cop començat, es queda.
+        lliure = dict(v, comenca=fitxa["comenca"])
+        self.assertNotIn("cobert_fins", fes(e, lliure, "2027-01-01T20:00:00+01:00"))
+        self.assertIn("cobert_fins", fes(e, lliure, "2027-01-02T13:30:00+01:00"))
+
     def test_la_fitxa_de_l_aemet_no_diu_retirat_si_l_aemet_n_ha_canviat_les_hores(self):
         # 11-11-2026, 11:45: el groc de vent del 12-11 de 0 a 15 h (la fitxa, de 0 a 7 h: Meteocat avisava
         # de 7 a 19 h) va passar a ser de 7 a 15 h, tot cobert per Meteocat. La fitxa es va tancar amb

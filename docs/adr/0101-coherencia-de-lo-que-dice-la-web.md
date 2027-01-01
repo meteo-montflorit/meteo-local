@@ -867,3 +867,15 @@ guarda al cerrar la ficha y no se vuelve a escribir, así que ya no afirma nada
 del otro aviso: «L'AEMET l'ha inclòs en un altre avís seu.» Las fichas que la
 tenían guardada se corrigen al preparar el historial. Prueba:
 `tests/test_bot.py` (`test_l_avis_inclos_en_un_altre_no_diu_que_continua`).
+
+## Cambio del 1-1-2027 (3.250.3): las primeras horas que cubre Meteocat
+
+**Hallazgo leve del revisor de las 09:46 UTC, real.** La ficha de «Perill» del
+aviso de viento de AEMET decía «de les 12 h a les 18 h» y la portada, de 13 a
+18 h: Meteocat había pasado a cubrir la primera hora después de publicarse la
+ficha. Ya se explicaba cuando cubría las últimas horas (`fins_aemet`), pero no
+las primeras. Ahora la ficha guarda hasta cuándo (`cobert_fins`) y lo dice:
+«Fins a ds. 2/1, 13:00, les hores les cobreix l'avís de Meteocat.» Si Meteocat
+retira el suyo antes de que empiece, la frase se quita; una vez empezado, se
+queda. Prueba: `tests/test_smp.py`
+(`test_la_fitxa_de_l_aemet_diu_fins_quan_la_cobreix_meteocat`).

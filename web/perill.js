@@ -189,7 +189,9 @@ function fitxa(e, ara, sub = false) {
   const retallat = !allargat && e.clau.startsWith('aemet:') && e.fins && e.fins_aemet
     && new Date(e.fins_aemet) > new Date(e.fins);
   const notaRetall = retallat && T`L’AEMET l’avisa fins a ${moment(e.fins_aemet)}; les hores de després les cobreix l’avís de Meteocat.`;
-  const afegida = allargat ? nota : notaRetall;
+  // I si en cobreix les primeres, fins quan (revisor, 1-1-2027).
+  const notaInici = e.cobert_fins && T`Fins a ${moment(e.cobert_fins)}, les hores les cobreix l’avís de Meteocat.`;
+  const afegida = [notaInici, allargat ? nota : notaRetall].filter(Boolean).join('\n');
   const totes = afegida ? [...resta.slice(0, 1), ...trossos(afegida), ...resta.slice(1)] : resta;
   // Dins d'un grup, «És un avís oficial…» i «Més informació» només un cop, al peu del grup.
   const linies = sub ? totes.filter((l) => !esAvisOficial(l)) : totes;

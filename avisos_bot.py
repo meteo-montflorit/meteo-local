@@ -1244,6 +1244,14 @@ def tanca_aemet(h, vigents, ahora):
             if v.get("comenca") and e.get("comenca") and \
                     H.llegeix(v["comenca"]) < H.llegeix(e["comenca"]):
                 e["comenca"] = v["comenca"]
+            # Si Meteocat cobreix després les primeres hores, la fitxa diu fins
+            # quan (revisor, 1-1-2027: «de les 12 h a les 18 h» a «Perill» i de
+            # 13 a 18 h a la portada). Un cop començat, es queda com estava.
+            if v.get("comenca") and e.get("comenca") and ahora < H.llegeix(e["comenca"]):
+                if H.llegeix(v["comenca"]) > H.llegeix(e["comenca"]):
+                    e["cobert_fins"] = v["comenca"]
+                else:
+                    e.pop("cobert_fins", None)
             continue
         final = (e.get("fins_aemet") or e.get("fins")) if tancada else e.get("fins")
         if (final and H.llegeix(final) <= ahora) or (tancada and not final):
