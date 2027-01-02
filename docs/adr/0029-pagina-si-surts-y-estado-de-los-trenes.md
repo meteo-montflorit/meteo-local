@@ -267,3 +267,11 @@ servicio normal**, como «Circulació normalitzada» (13-10-2026): con trenes
 vistos, la línea sale «Sense incidències»; sin trenes en la última hora, «Amb
 incidències» con la contradicción dicha. La explicación de «Com es decideix»
 lo recoge. Validado con una prueba del caso real (`test_circulacio_oferta_habitual`).
+
+## Cambio del 02-01-2027 (3.251.1): la línea de la lluvia dice hasta cuándo
+
+El revisor vio a las 04:10 «A partir de les 7 h, risc de pluja» para una salida de 4 a 7 h, con un 8 % a las 7 h y
+0-1 % desde las 8 h. Los consejos solo miraban las horas de la salida, así que no sabían que el riesgo acababa. Ahora,
+si se acaba y no vuelve durante la salida, dicen de qué hora a qué hora («De 7 a 8 h»); si sigue al volver, «A partir
+de». Y si todas las horas con riesgo están por debajo del 20 %, «poca probabilitat de pluja», como ya dice cada medio
+desde el 18-10-2026. Los umbrales no cambian. Prueba: `test_el_risc_de_pluja_que_s_acaba_diu_fins_quan`.

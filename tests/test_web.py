@@ -1106,6 +1106,22 @@ class Web(unittest.TestCase):
         self.assertNotIn("Cap a les 15\u00a0h s’acaba el risc de pluja.", consells([0.6, 0.05, 0.6, 0.6]))
         self.assertIn("Cap a les 15\u00a0h s’acaba el risc de pluja.", consells([0.6, 0.05, 0.05, 0.05]))
 
+    def test_el_risc_de_pluja_que_s_acaba_diu_fins_quan(self):
+        # Revisor, 02-01-2027: «A partir de les 7 h, risc de pluja», tornant a les 7, amb un 8 % a les 7 i un
+        # 0 % des de les 8. Es diu de quina hora a quina i, amb menys del 20 %, «poca probabilitat».
+        def consells(probs, fora=4):
+            hores = [{"hora": f"2027-01-02T{4 + i:02d}:00", "fins": f"2027-01-02T{5 + i:02d}:00", "probabilitat": p,
+                      "pluja_mm": 0, "temperatura": 5, "avisos": []} for i, p in enumerate(probs)]
+            return self.avalua("2027-01-02T04:10:00+01:00",
+                               f"consells({json.dumps(hores[:fora])}, new Date(), {json.dumps(hores)})", "sortir.js")
+        self.assertIn("De 7 a 8\u00a0h, poca probabilitat de pluja.", consells([0.01, 0.01, 0.01, 0.12, 0, 0]))
+        self.assertIn("De 7 a 8\u00a0h, risc de pluja.", consells([0.01, 0.01, 0.01, 0.5, 0, 0]))
+        self.assertIn("De 5 a 6\u00a0h, risc de pluja.", consells([0.01, 0.5, 0.01, 0.01, 0, 0]))
+        # Si continua en tornar, o si torna durant la sortida, «a partir de».
+        self.assertIn("A partir de les 7\u00a0h, risc de pluja.", consells([0.01, 0.01, 0.01, 0.5, 0.5, 0.5]))
+        self.assertIn("A partir de les 5\u00a0h, risc de pluja.", consells([0.01, 0.5, 0.01, 0.5, 0, 0]))
+        self.assertIn("A partir de les 7\u00a0h, poca probabilitat de pluja.", consells([0.01, 0.01, 0.01, 0.12, 0.12, 0.12]))
+
     def test_pluja_en_moto_per_la_probabilitat(self):
         # El cas del 08-10-2026: avís groc des de les 10 h, cap dada hi veia pluja
         # a les 10 i a les 17 h només ICON-EU donava 1,7 mm (un 25 %). Va dir «no»

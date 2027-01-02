@@ -381,14 +381,24 @@ const NIVELL_UV = [[11, 'extrem'], [8, 'molt alt'], [6, 'alt'], [3, 'moderat']];
 
 // Consells per a tota la sortida: pluja que comença o s'acaba, canvi de
 // temperatura, sol, nit i calor.
-function consells(tram, ara) {
+function consells(tram, ara, hores = []) {
   const res = [];
   const mullat = tram.map(mulla);
   const avis = tram.filter(mulla).every(senseDades);
   if (!mullat[0] && mullat.some(Boolean)) {
-    const f = tram[mullat.indexOf(true)];
-    res.push(avis ? T`A partir de les ${hora(f)} h, avís oficial per pluja.`
-      : T`A partir de les ${hora(f)} h, risc de pluja.`);
+    const k = mullat.indexOf(true);
+    const f = tram[k];
+    // Si el risc s'acaba i no torna durant la sortida, es diu de quina hora a
+    // quina: «a partir de les 7 h» feia pensar que durava, amb un 8 % a les 7 i
+    // un 0 % des de les 8 (revisor, 02-01-2027). I amb menys del 20 %, «poca
+    // probabilitat», com a cada mitjà.
+    const despres = tram.slice(k).concat(hores.slice(hores.findIndex((h) => h.hora === tram[tram.length - 1].hora) + 1));
+    const sec = despres.findIndex((h) => !mulla(h));
+    const fi = sec > 0 && !mullat.slice(k + sec).some(Boolean) ? hora(despres[sec]) : null;
+    const poca = pocaPluja(tram.filter(mulla));
+    if (avis) res.push(T`A partir de les ${hora(f)} h, avís oficial per pluja.`);
+    else if (fi) res.push(poca ? T`De ${hora(f)} a ${fi} h, poca probabilitat de pluja.` : T`De ${hora(f)} a ${fi} h, risc de pluja.`);
+    else res.push(poca ? T`A partir de les ${hora(f)} h, poca probabilitat de pluja.` : T`A partir de les ${hora(f)} h, risc de pluja.`);
   } else if (mullat[0] && !mullat.every(Boolean)) {
     // Si el risc torna més tard, és una pausa, no el final (revisor,
     // 18-10-2026: «s'acaba el risc» a les 15 h amb pluja possible de 16 a 0 h).
@@ -657,7 +667,7 @@ function pintaSortida() {
   }
   const parts = llista.children.length ? [llista]
     : [element('p', 'nota', T('Tria a dalt els mitjans que vols veure.'))];
-  const cs = consells(tram, ara);
+  const cs = consells(tram, ara, hores);
   if (cs.length) {
     const ul = element('ul', 'consells');
     for (const c of cs) ul.append(element('li', null, c));
