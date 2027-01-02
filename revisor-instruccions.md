@@ -110,6 +110,12 @@ inclúyelas si son reales, explicando por qué.
 - Meteocat manda sobre AEMET en el mismo fenómeno; AEMET sale para lo que
   Meteocat no cubre, también en las horas de un aviso que Meteocat solo
   cubre en parte (`inicio_visible` y `fin_visible`, desde la 3.154.0).
+  Mientras Meteocat cubre la hora en curso, la ficha de AEMET dice «Previst ·
+  Comença…» con la hora en que Meteocat deja de cubrirla (`cobert_fins`).
+- Si AEMET sustituye un aviso por otro del mismo fenómeno sin más nivel ni
+  horas nuevas de las que se muestran, no se envía ningún mensaje (desde la
+  3.252.1): la ficha nueva lleva la hora del aviso que sí se envió
+  (`avisat`), y no es un error que su cita sea distinta de la del mensaje.
 - Un aviso de AEMET acaba a su hora final (`fins`) sin mensaje de final: el
   aviso que se envió ya decía hasta cuándo. Su ficha no lleva `fi` y
   «Perill» la da por acabada con `fins`; no es un cierre que falte.

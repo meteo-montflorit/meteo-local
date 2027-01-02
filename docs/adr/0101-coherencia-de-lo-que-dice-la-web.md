@@ -897,3 +897,46 @@ cambian. Pruebas: `tests/test_bot.py`
 cuadraba con un 8 % a las 7 h. A las 04:46, la franja de 7 a 8 acaba a más de
 3 horas, y para esas el umbral aprendido es el 5 %, no el 10 %. Las
 instrucciones del revisor lo explican.
+
+## Cambio del 2-1-2027 (3.252.1): las horas de AEMET que Meteocat deja libres, y el mismo aviso dos veces
+
+**Hallazgo leve del revisor de las 10:04 UTC, real, con otra causa.** La ficha
+del aviso de viento de AEMET decía «Actiu ara · Des de ds. 2/1, 00:00» y «de
+les 13 h a les 18 h», y la tabla lo marcaba a las 11 y a las 12. No es que se
+usara `inicio` en lugar de `inicio_visible`: ese campo había desaparecido.
+Meteocat cubría de 0 a 13 h y su emisión de las 10:21 pasó a cubrir de 7 a 13;
+quedaron libres las horas de 0 a 7, ya pasadas, y como se muestra «de la
+primera a la última hora que no cubre» (ADR 0093), el aviso volvía a empezar a
+las 0. El registro de la tabla lo confirma: a las 10:03 UTC, Meteocat y AEMET
+en las dos horas; en las demás pasadas, solo Meteocat.
+
+- `smp.marca_coberts` recibe la hora: el aviso empieza en el tramo libre que
+  está en curso o viene, no en uno ya pasado. Si quedan dos tramos libres por
+  delante, sigue siendo de la primera a la última hora.
+- El comienzo de una ficha ya empezada no se mueve. Si se adelanta antes de
+  empezar porque Meteocat retira el suyo, también cambia la línea de las horas.
+- Mientras Meteocat cubre las primeras horas, o las del medio, la ficha dice
+  «Previst · Comença…» con la hora en que deja de cubrirlas (`cobert_fins`), y
+  no «Actiu ara».
+
+**Hallazgo leve de las 10:52 UTC, real.** AEMET movió el inicio de su aviso
+dentro de las horas que cubría Meteocat y el vecino recibió otra vez «de les
+13 h a les 18 h», con el mismo nivel. Había pasado también el día 1 a las
+11:45 y a las 18:39: cuatro mensajes para un solo aviso. La clave de un aviso
+de AEMET es su inicio, y una clave nueva se avisaba siempre. Ahora la ficha
+guarda lo que se envió (`avisat`: hora, franja y nivel) y, si AEMET sustituye
+el aviso por otro del mismo fenómeno sin más nivel ni horas que no se hubieran
+dicho, se abre la ficha nueva sin mensaje y con la hora del envío de verdad
+(`avisos_bot.aemet_ja_avisat`), así que no sale como «Nou». Es el criterio de
+Meteocat (ADR 0092): ni una emisión igual ni una bajada se avisan. Se sigue
+avisando si hay más nivel, horas nuevas, dos avisos vigentes a la vez, o uno
+retirado que vuelve más tarde.
+
+Pruebas: `tests/test_smp.py`
+(`test_l_aemet_no_torna_a_les_hores_passades_que_meteocat_deixa_lliures`,
+`test_la_fitxa_de_l_aemet_amb_el_mig_cobert_per_meteocat`,
+`test_si_meteocat_retira_el_seu_la_linia_de_l_aemet_diu_l_inici_nou`,
+`test_l_aemet_que_canvia_l_inici_sense_hores_noves_no_es_torna_a_enviar`,
+`test_l_aemet_amb_hores_noves_o_un_altre_avis_si_que_s_envia`) y
+`tests/test_web.py`
+(`test_perill_l_avis_de_l_aemet_comenca_quan_meteocat_deixa_de_cobrir_lo`).

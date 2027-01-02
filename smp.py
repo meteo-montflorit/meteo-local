@@ -318,12 +318,16 @@ def cobreix(avisos_smp, a):
     return bool(hores) and hores <= hores_cobertes(avisos_smp, a)
 
 
-def marca_coberts(avisos, smp):
+def marca_coberts(avisos, smp, ahora=None):
     """Per fenomen i per hores, mana Meteocat; l'AEMET, en les que Meteocat
     no cobreix (ADR 0093). Un avís de l'AEMET cobert del tot porta «cobert» i
     no surt; si només n'hi cobreix unes hores, «inicio_visible» i
     «fin_visible» diuen de quina a quina es mostra (de la primera a l'última
-    que no cobreix). Fins a la 3.153.2 n'hi havia prou amb una hora coberta
+    que no cobreix). Amb ahora, el començament és el del tros sense Meteocat
+    que hi ha ara o que ve: el 2-1-2027 una emissió nova de Meteocat (de 7 a
+    13 h) va deixar lliures les hores ja passades, de 0 a 7, i l'avís de
+    l'AEMET, que es mostrava de 13 a 18 h, va tornar a dir «des de les 00:00»
+    (revisor). Fins a la 3.153.2 n'hi havia prou amb una hora coberta
     per amagar-lo sencer: el groc de pluja del 20-10 de 4 a 7 h no sortia a
     les 6, quan Meteocat ja no avisava. Sense lectura de Meteocat (smp None),
     surten tots sencers."""
@@ -340,10 +344,17 @@ def marca_coberts(avisos, smp):
         if not lliures:
             a["cobert"] = "meteocat"
             continue
-        if lliures[0] > hores[0]:
+        hora = dt.timedelta(hours=1)
+        i = next((n for n, t in enumerate(lliures) if ahora and t + hora > H.utc(ahora)), None)
+        if i is None:
+            # Sense hora, o amb totes les lliures ja passades: des de la primera.
+            i = 0
+        while i and lliures[i] - lliures[i - 1] == hora:
+            i -= 1
+        if lliures[i] > hores[0]:
             # Amb el desfasament del moment, no el de l'avís: el que el travessa
             # el dia del canvi d'hora diria una hora de més (ADR 0128).
-            a["inicio_visible"] = H.iso_local(lliures[0], segons=True)
+            a["inicio_visible"] = H.iso_local(lliures[i], segons=True)
         if lliures[-1] < hores[-1]:
             a["fin_visible"] = H.iso_local(H.utc(lliures[-1]) + dt.timedelta(hours=1) - dt.timedelta(seconds=1), segons=True)
     return avisos

@@ -13,6 +13,7 @@ sys.path.insert(0, ARREL)
 sys.path.insert(0, os.path.join(ARREL, "bot"))
 import avisos_bot as AB  # noqa: E402
 import config as C  # noqa: E402
+import hora as H  # noqa: E402
 import bot as B  # noqa: E402
 import smp  # noqa: E402
 
@@ -513,6 +514,120 @@ class Smp(unittest.TestCase):
         lliure = dict(v, comenca=fitxa["comenca"])
         self.assertNotIn("cobert_fins", fes(e, lliure, "2027-01-01T20:00:00+01:00"))
         self.assertIn("cobert_fins", fes(e, lliure, "2027-01-02T13:30:00+01:00"))
+
+    # El groc de vent de l'AEMET del 2-1-2027, tal com el va anar canviant, i el de Meteocat.
+    VENT = {"zona": "Prelitoral de Barcelona", "tipo": "vent", "nivel": "groc", "fin": "2027-01-02T17:59:59+01:00"}
+    MC_VENT = {"meteor": "Vent", "tipus": "previsio", "llindar": None, "perill": 1, "emissio": "2027-01-02T09:21Z"}
+
+    def passa_vent(self, estat, ara, inici, dies, nivel="groc", publicat=None):
+        """Una passada: (avisos de l'AEMET enviats, avís amb les hores que es mostren, historial)."""
+        ara = dt.datetime.fromisoformat(ara)
+        avisos = [dict(self.VENT, inicio=inici, nivel=nivel, descripcio=f"Viento {inici}")]
+        s = {"avisos": [dict(self.MC_VENT, dies=dies)] if dies else []}
+        smp.marca_coberts(avisos, s, ara)
+        nous = AB.decideix(estat, {"avisos": avisos, "smp": s}, ara, publicat)
+        h = AB.historial(estat, nous, ara, publicat)
+        return ([a["ca"].split("\n")[1] for a in nous if ":aemet:" in a["id"] and not a.get("silenci")],
+                smp.visible(avisos[0]), [e for e in h if e["clau"].startswith("aemet:")])
+
+    def test_l_aemet_no_torna_a_les_hores_passades_que_meteocat_deixa_lliures(self):
+        # 2-1-2027, 11:04: Meteocat avisava fins a les 13 h i l'AEMET es mostrava de 13 a 18 h. L'emissió de
+        # les 10:21, de 7 a 13 h, va deixar lliures les hores ja passades (de 0 a 7), i l'avís de l'AEMET va
+        # passar a ser «des de les 00:00»: «Actiu ara» a «Perill» i a la taula de les 11 a les 13 h (revisor).
+        import casa
+        estat = {"oficials": {"aemet": {}, "plans": {}, "smp": {"episodi": None, "fenomens": {}}}}
+        inici, abans, ara = "2027-01-02T00:00+01:00", {"2027-01-02": [(0, 13)]}, {"2027-01-02": [(7, 13)]}
+        self.passa_vent(estat, "2027-01-01T18:39:00+01:00", inici, abans)
+        for hora in ("10:33", "11:04", "12:59", "13:33", "17:33"):
+            _, v, h = self.passa_vent(estat, f"2027-01-02T{hora}:00+01:00", inici, ara)
+            self.assertEqual(H.clau(v["inicio"]), "2027-01-02T12:00Z", hora)
+            self.assertEqual(H.clau(h[0]["comenca"]), "2027-01-02T12:00Z", hora)
+            self.assertIn("Dissabte 2, de les 13 h a les 18 h.", h[0]["ca"])
+            self.assertNotIn("cobert_fins", h[0])
+        tram = lambda h: casa.avisos_del_tramo(dt.datetime.fromisoformat(f"2027-01-02T{h}:00+01:00"),
+                                               dt.datetime.fromisoformat(f"2027-01-02T{h + 1}:00+01:00"), [v], tots=False)
+        self.assertEqual([bool(tram(h)) for h in (11, 12, 13)], [False, False, True])
+        # Abans de les 7, amb hores lliures ara i després: de la primera a l'última, com fins ara (ADR 0093).
+        self.assertEqual(self.passa_vent({}, "2027-01-02T05:00:00+01:00", inici, ara)[1]["inicio"], inici)
+        # Meteocat cobreix fins al final i les lliures ja han passat: la part que s'ha mostrat.
+        v = self.passa_vent({}, "2027-01-02T10:00:00+01:00", inici, {"2027-01-02": [(7, 18)]})[1]
+        self.assertEqual((v["inicio"], H.clau(v["fin_visible"][:16] + "+01:00")), (inici, "2027-01-02T05:59Z"))
+
+    def test_la_fitxa_de_l_aemet_amb_el_mig_cobert_per_meteocat(self):
+        # Avisat de 0 a 18 h; a les 8, Meteocat cobreix de 7 a 13 h: la portada diu de 13 a 18 h i la fitxa, fins quan
+        # el cobreix. Si Meteocat el retira, torna a ser actiu.
+        estat = {"oficials": {"aemet": {}, "plans": {}}}
+        inici = "2027-01-02T00:00+01:00"
+        self.passa_vent(estat, "2027-01-01T18:00:00+01:00", inici, None)
+        h = self.passa_vent(estat, "2027-01-02T08:00:00+01:00", inici, {"2027-01-02": [(7, 13)]})[2]
+        self.assertEqual((H.clau(h[0]["comenca"]), H.clau(h[0]["cobert_fins"])), ("2027-01-01T23:00Z", "2027-01-02T12:00Z"))
+        h = self.passa_vent(estat, "2027-01-02T09:00:00+01:00", inici, None)[2]
+        self.assertNotIn("cobert_fins", h[0])
+
+    def test_si_meteocat_retira_el_seu_la_linia_de_l_aemet_diu_l_inici_nou(self):
+        estat = {"oficials": {"aemet": {}, "plans": {}}}
+        inici = "2027-01-02T00:00+01:00"
+        self.passa_vent(estat, "2027-01-01T18:39:00+01:00", inici, {"2027-01-02": [(0, 13)]})
+        h = self.passa_vent(estat, "2027-01-02T09:00:00+01:00", inici, None)[2]
+        self.assertEqual(H.clau(h[0]["comenca"]), "2027-01-01T23:00Z")
+        self.assertIn("Dissabte 2, de les 0 h a les 18 h.", h[0]["ca"])
+        self.assertIn("Sábado 2, de las 0 h a las 18 h.", h[0]["es"])
+        # Un cop començat, no es mou.
+        estat = {"oficials": {"aemet": {}, "plans": {}}}
+        self.passa_vent(estat, "2027-01-01T18:39:00+01:00", inici, {"2027-01-02": [(0, 13)]})
+        h = self.passa_vent(estat, "2027-01-02T16:00:00+01:00", inici, None)[2]
+        self.assertIn("Dissabte 2, de les 13 h a les 18 h.", h[0]["ca"])
+        self.assertEqual(H.clau(h[0]["comenca"]), "2027-01-02T12:00Z")
+
+    def test_l_aemet_que_canvia_l_inici_sense_hores_noves_no_es_torna_a_enviar(self):
+        # 1 i 2-1-2027: el mateix groc de vent de 13 a 18 h, enviat a les 11:45, a les 18:39 i a les 11:51 de
+        # l'endemà, perquè l'AEMET en movia l'inici dins de les hores que cobria Meteocat (revisor).
+        estat = {"oficials": {"aemet": {}, "plans": {}}}
+        passa = lambda ara, h, dies, **kw: self.passa_vent(estat, f"2027-01-0{ara}:00+01:00", f"2027-01-02T{h}:00+01:00", dies, **kw)
+        nit, mati = {"2027-01-01": [(18, 24)], "2027-01-02": [(0, 13)]}, {"2027-01-02": [(7, 13)]}
+        self.assertEqual(passa("1T00:15", 12, None)[0], ["Dissabte 2, de les 12 h a les 18 h."])
+        self.assertEqual(passa("1T11:45", "06", nit)[0], [])
+        self.assertEqual(passa("1T18:39", "00", nit)[0], [])
+        enviats, _, h = passa("2T11:51", 11, mati)
+        self.assertEqual(enviats, [])
+        # La fitxa nova, oberta i amb l'hora de l'enviament de debò: no surt com a «Nou» ni «publicat avui 11:51».
+        self.assertEqual([e["clau"] for e in h if not e.get("fi")], ["aemet:vent:2027-01-02T11:00+01:00"])
+        self.assertEqual((h[-1]["inici"], H.clau(h[-1]["comenca"])), ("2026-12-31T23:15Z", "2027-01-02T12:00Z"))
+        self.assertIn("de les 13 h a les 18 h", h[-1]["ca"])
+        self.assertTrue(all(e["substituit_per"]["clau"].startswith("aemet:vent:") for e in h[:-1]))
+        self.assertEqual(passa("2T11:57", 11, mati)[0], [])
+        # Si l'AEMET torna a una clau d'abans, una altra fitxa, sense missatge i sense repetir clau i hora.
+        enviats, _, h = passa("2T12:03", "00", mati)
+        self.assertEqual(enviats, [])
+        self.assertEqual(len({(e["clau"], e["inici"]) for e in h}), len(h))
+        self.assertEqual(len([e for e in h if not e.get("fi")]), 1)
+        # Més nivell, sí que s'avisa.
+        self.assertEqual(len(passa("2T12:09", 10, mati, nivel="taronja")[0]), 1)
+        # I una baixada, no (com amb Meteocat).
+        self.assertEqual(passa("2T12:15", 11, mati)[0], [])
+
+    def test_l_aemet_amb_hores_noves_o_un_altre_avis_si_que_s_envia(self):
+        nou = lambda: {"oficials": {"aemet": {}, "plans": {}}}
+        estat = nou()
+        self.passa_vent(estat, "2027-01-01T18:39:00+01:00", "2027-01-02T12:00+01:00", None)
+        publicat = H.publica(estat["historial"])
+        # Una hora més pel davant: s'avisa.
+        self.assertEqual(self.passa_vent(estat, "2027-01-02T09:00:00+01:00", "2027-01-02T11:00+01:00", None)[0],
+                         ["Dissabte 2, de les 11 h a les 18 h."])
+        # L'altra màquina, amb la fitxa publicada: un de més curt no es repeteix, i un de més llarg sí.
+        pub = H.interna(publicat)
+        self.assertEqual(self.passa_vent(nou(), "2027-01-02T09:00:00+01:00", "2027-01-02T13:00+01:00", None, publicat=pub)[0], [])
+        self.assertEqual(len(self.passa_vent(nou(), "2027-01-02T09:00:00+01:00", "2027-01-02T08:00+01:00", None, publicat=pub)[0]), 1)
+        # Retirat i tornat a publicar més tard: és un avís nou.
+        tancada = [dict(pub[0], fi="2027-01-02T07:00Z", fi_ca=AB.RETIRAT["ca"], fi_es=AB.RETIRAT["es"])]
+        self.assertEqual(len(self.passa_vent(nou(), "2027-01-02T09:00:00+01:00", "2027-01-02T13:00+01:00", None, publicat=tancada)[0]), 1)
+        # Dos avisos vigents alhora del mateix fenomen: el segon s'avisa encara que hi càpiga.
+        fitxes, v = pub, dict(self.VENT, inicio="2027-01-02T13:00+01:00")
+        k = pub[0]["clau"][len("aemet:"):]
+        ara = dt.datetime.fromisoformat("2027-01-02T09:00:00+01:00")
+        self.assertIsNone(AB.aemet_ja_avisat(fitxes, "vent:x", v, {k: {}}, ara))
+        self.assertIsNotNone(AB.aemet_ja_avisat(fitxes, "vent:x", v, {}, ara))
+        self.assertIsNone(AB.aemet_ja_avisat(fitxes, "pluja:x", v, {}, ara))
 
     def test_la_fitxa_de_l_aemet_no_diu_retirat_si_l_aemet_n_ha_canviat_les_hores(self):
         # 11-11-2026, 11:45: el groc de vent del 12-11 de 0 a 15 h (la fitxa, de 0 a 7 h: Meteocat avisava

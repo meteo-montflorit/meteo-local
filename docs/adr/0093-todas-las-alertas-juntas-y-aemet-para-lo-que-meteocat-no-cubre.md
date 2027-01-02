@@ -242,7 +242,7 @@ la gráfica (`comu.avisosAemet`), en el aviso y la ficha de «Perill»
 (`avisos_bot`, con la clave del aviso entero, para no repetir avisos si
 Meteocat cambia sus horas) y en el resumen del bot (`bot.text_avisos_aemet`).
 Si las horas que no cubre no son seguidas, se muestra de la primera a la
-última. De paso, el resumen del bot dice «de 06:00 a 07:00» y no «fins a les
+última (desde la 3.252.1, sin contar un tramo ya pasado; ADR 0101). De paso, el resumen del bot dice «de 06:00 a 07:00» y no «fins a les
 07:00» cuando el aviso de hoy aún no ha empezado. Prueba:
 `tests/test_smp.py` (`test_l_aemet_surt_a_les_hores_que_meteocat_no_cobreix`,
 el caso del día 20).

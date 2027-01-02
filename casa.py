@@ -985,7 +985,7 @@ def recoger(anterior=None):
             salida["smp"] = abans_smp
             salida["smp_anteriors"] = True
     # Per fenomen, mana Meteocat; l'AEMET, per al que no cobreix (ADR 0093).
-    SMP.marca_coberts(avisos, salida["smp"])
+    SMP.marca_coberts(avisos, salida["smp"], P.AHORA)
     global SMP_ACTUAL
     SMP_ACTUAL = salida["smp"]
     # Los planes sin motivo meteorológico a la vista (la recuperación tras un

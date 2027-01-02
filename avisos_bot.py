@@ -763,6 +763,25 @@ def aemet_per_clau(avisos):
     return res
 
 
+def aemet_ja_avisat(fitxes, clau, v, vigents, ahora):
+    """El que ja s'havia avisat (`avisat` de la fitxa), si l'avís nou v de
+    l'AEMET, amb les hores que es mostren, no hi afegeix res: en substitueix un
+    del mateix fenomen que ja no publica, sense més nivell ni cap hora que no
+    s'hagués dit. Com amb Meteocat (ADR 0092), una emissió nova igual no
+    s'avisa (revisor, 2-1-2027: el groc de vent de 13 a 18 h, enviat tres
+    vegades perquè l'AEMET en movia l'inici en hores que cobria Meteocat)."""
+    tipus = clau.split(":", 1)[0]
+    des_de = max(H.llegeix(v["inicio"]), ahora)
+    for e in reversed(fitxes):
+        av = e.get("avisat")
+        if not av or e.get("fi") or not e["clau"].startswith(f"aemet:{tipus}:") or e["clau"][len("aemet:"):] in vigents:
+            continue
+        if RS.NIVELLS.index(v["nivel"]) <= RS.NIVELLS.index(av["nivell"]) and \
+                H.llegeix(av["inici"]) <= des_de and H.llegeix(v["fin"]) <= H.llegeix(av["fins"]):
+            return av
+    return None
+
+
 def decideix(estat, salida, ahora, publicat=None):
     """Pone al día el estado y devuelve los avisos nuevos:
     [{id, tipus, nivell, ca, es, hora}]. publicat: el historial del último
@@ -772,7 +791,7 @@ def decideix(estat, salida, ahora, publicat=None):
     hora = H.clau(ahora)
 
     def afegeix(tipus, clau, text, nivell=None, episodi=None, enllac=None, fins=None, nomes_avis=False, comenca=None,
-                silenci=False):
+                silenci=False, avisat=None):
         # episodi: de qué suceso es parte, para el historial (ADR 0071); enllac,
         # más información si el texto no la enlaza; fins, cuándo acaba un
         # aviso que no tiene mensaje de final (los de AEMET); nomes_avis, que
@@ -780,8 +799,11 @@ def decideix(estat, salida, ahora, publicat=None):
         # comenca: quan comença el que s'avisa, si és més tard (ADR 0101): la
         # fitxa diu «Previst» i no «Actiu ara» mentre no ha començat.
         # silenci: només per a l'historial, no s'envia (el final d'un preavís).
+        # avisat: què se n'ha enviat (hora, franja i nivell), per no repetir-ho
+        # si l'AEMET el canvia per un altre d'igual (aemet_ja_avisat).
         extra = {k: v for k, v in (("episodi", episodi), ("enllac", enllac), ("fins", fins),
-                                   ("nomes_avis", nomes_avis), ("comenca", comenca), ("silenci", silenci)) if v}
+                                   ("nomes_avis", nomes_avis), ("comenca", comenca), ("silenci", silenci),
+                                   ("avisat", avisat)) if v}
         nous.append({"id": f"{tipus}:{clau}", "tipus": tipus, "nivell": nivell, "hora": hora, **text, **extra})
 
     # Lluvia en unos minutos: la lógica del aviso de Juanjo, con estado propio.
@@ -914,6 +936,8 @@ def decideix(estat, salida, ahora, publicat=None):
         # sin aviso de Meteocat, o todos si no se ha podido leer. Uno cubierto
         # no se apunta: si deja de estarlo, se avisa.
         if of is not None:
+            # Amb les fitxes publicades per l'altra màquina (fusiona).
+            fitxes = fusiona(estat.get("historial") or [], publicat)
             for k, a in aemet.items():
                 if a.get("cobert"):
                     continue
@@ -921,8 +945,11 @@ def decideix(estat, salida, ahora, publicat=None):
                 if abans is None or RS.NIVELLS.index(a["nivel"]) > RS.NIVELLS.index(abans):
                     # Amb les hores que no cobreix Meteocat; la clau, la de l'avís sencer.
                     v = SMP.visible(a)
+                    ja = aemet_ja_avisat(fitxes, k, v, aemet, ahora) if abans is None else None
                     afegeix("perill", f"aemet:{k}:{a['nivel']}", text_aemet(v, ahora), a["nivel"],
-                            episodi=f"aemet:{k}", enllac=AEMET, fins=v.get("fin"), comenca=v.get("inicio"))
+                            episodi=f"aemet:{k}", enllac=AEMET, fins=v.get("fin"), comenca=v.get("inicio"),
+                            silenci=bool(ja), avisat=ja or {"hora": hora, "inici": v["inicio"], "fins": v["fin"],
+                                                            "nivell": a["nivel"]})
         anterior_aemet = (of or {}).get("aemet") or {}
         nou_of["aemet"] = {k: (anterior_aemet.get(k) if a.get("cobert") else a["nivel"]) for k, a in aemet.items()}
         nou_of["aemet"] = {k: v for k, v in nou_of["aemet"].items() if v}
@@ -1192,6 +1219,19 @@ def refa_franja(e, fins_text=None):
         e["franja_fins"] = e["fins"]
 
 
+def avanca_inici(e, comenca):
+    """La fitxa d'un avís de l'AEMET que encara no havia començat i comença
+    abans, perquè Meteocat ha retirat el seu: també a la línia de quan dura,
+    que deia «de les 13 h a les 18 h» sota «Des de les 00:00»."""
+    fins_text = e.get("franja_fins") or e.get("allargat_de") or e.get("fins")
+    if fins_text:
+        t = H.llegeix(fins_text)
+        for idioma in ("ca", "es"):
+            abans, ara = (franja(i, fins_text, t, idioma) for i in (e["comenca"], comenca))
+            e[idioma] = "\n".join(ara if l == abans else l for l in e[idioma].split("\n"))
+    e["comenca"] = comenca
+
+
 def refa_descripcio(e, descripcio):
     """La cita de AEMET de la ficha («Rachas máximas: 70 km/h. Viento del
     noroeste.») al día cuando AEMET cambia solo el texto del aviso y no su clave
@@ -1241,13 +1281,16 @@ def tanca_aemet(h, vigents, ahora):
             refa_franja(e, fins_text)
             if not tancada:
                 refa_descripcio(e, v.get("descripcio"))
+            # Un cop començat, el començament es queda com estava.
             if v.get("comenca") and e.get("comenca") and \
-                    H.llegeix(v["comenca"]) < H.llegeix(e["comenca"]):
-                e["comenca"] = v["comenca"]
+                    H.llegeix(v["comenca"]) < H.llegeix(e["comenca"]) and ahora < H.llegeix(e["comenca"]):
+                avanca_inici(e, v["comenca"])
             # Si Meteocat cobreix després les primeres hores, la fitxa diu fins
             # quan (revisor, 1-1-2027: «de les 12 h a les 18 h» a «Perill» i de
-            # 13 a 18 h a la portada). Un cop començat, es queda com estava.
-            if v.get("comenca") and e.get("comenca") and ahora < H.llegeix(e["comenca"]):
+            # 13 a 18 h a la portada), també si és a mig avís (les del mig). Un
+            # cop passades, es queda com estava.
+            if v.get("comenca") and e.get("comenca") and \
+                    ahora < max(H.llegeix(x) for x in (e.get("cobert_fins") or e["comenca"], v["comenca"])):
                 if H.llegeix(v["comenca"]) > H.llegeix(e["comenca"]):
                     e["cobert_fins"] = v["comenca"]
                 else:
@@ -1306,12 +1349,18 @@ def historial(estat, nous, ahora, anterior=None):
             if rang(a.get("nivell")) >= rang(obert.get("nivell")):
                 obert["nivell"] = a.get("nivell")
             obert.update(ca=a["ca"], es=a["es"], darrer=a["hora"], escrit=a["hora"],
-                         **{k: a[k] for k in ("enllac", "comenca") if a.get(k)})
+                         **{k: a[k] for k in ("enllac", "comenca", "avisat") if a.get(k)})
             obert.pop("franja_fins", None)      # el text nou diu el seu final
             posa_fins(obert, a.get("fins"))
         else:
-            h.append({"clau": ep, "tipus": a["tipus"], "inici": a["hora"], "nivell": a.get("nivell"),
-                      "ca": a["ca"], "es": a["es"], "escrit": a["hora"], **{k: a[k] for k in ("enllac", "fins", "comenca") if a.get(k)}})
+            # La que en continua una altra sense missatge (aemet_ja_avisat), amb
+            # l'hora en què es va avisar: no és «Nou». Si ja n'hi ha una amb
+            # aquesta clau i hora (l'AEMET torna a l'avís d'abans), la d'ara.
+            inici = a["avisat"]["hora"] if a.get("silenci") and a.get("avisat") else a["hora"]
+            if any(e["clau"] == ep and H.clau(e["inici"]) == H.clau(inici) for e in h):
+                inici = a["hora"]
+            h.append({"clau": ep, "tipus": a["tipus"], "inici": inici, "nivell": a.get("nivell"),
+                      "ca": a["ca"], "es": a["es"], "escrit": a["hora"], **{k: a[k] for k in ("enllac", "fins", "comenca", "avisat") if a.get(k)}})
     # Un aviso de AEMET que ahora cubre Meteocat ya no se muestra en ningún
     # sitio (ADR 0093): su ficha se cierra diciéndolo, con la de Meteocat que
     # la sustituye, para que «Perill» no la dé por acabada (Juanjo, 16-10-2026:

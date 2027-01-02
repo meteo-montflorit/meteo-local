@@ -1680,6 +1680,22 @@ class Web(unittest.TestCase):
         self.assertIn("19:00", quan(aemet, "2026-12-30T22:00+01:00"))
         self.assertIn("30/12, 19:00", quan(dict(aemet, clau="propi"), None))
 
+    def test_perill_l_avis_de_l_aemet_comenca_quan_meteocat_deixa_de_cobrir_lo(self):
+        # Revisor, 2-1-2027: la fitxa no pot dir «Actiu ara» mentre Meteocat en cobreix les primeres hores
+        # (`cobert_fins`) i la portada diu que comença a les 13 h.
+        aemet = {"clau": "aemet:vent:2027-01-02T11:00Z", "inici": "2027-01-01T00:15+01:00", "nivell": "groc",
+                 "comenca": "2027-01-02T12:00+01:00", "fins": "2027-01-02T17:59:59+01:00",
+                 "cobert_fins": "2027-01-02T13:00+01:00"}
+        def estat(e, ara):
+            return self.avalua(ara, f"[estatObert({json.dumps(e)}, new Date('{ara}')), quan({json.dumps(e)}, null, new Date('{ara}'))]",
+                               pagina="perill.js")
+        self.assertEqual(estat(aemet, "2027-01-02T12:30:00+01:00")[0], "previst")
+        actiu, des_de = estat(aemet, "2027-01-02T13:30:00+01:00")
+        self.assertEqual(actiu, "actiu")
+        self.assertIn("13:00", des_de)
+        aemet.pop("cobert_fins")
+        self.assertEqual(estat(aemet, "2027-01-02T12:30:00+01:00")[0], "actiu")
+
     def test_grafica_sempre_totes_les_hores(self):
         # Juanjo, 20-10-2026: «quiero que hagas siempre tot pero con barra de desplazamiento
         # horizontal… hora a hora». Sense el selector «24 h · Demà · Tot»; cada hora, COL_HORA px.

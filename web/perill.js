@@ -80,8 +80,15 @@ function quan(e, fi, ara) {
 // (es va retirar abans), queda l'hora de l'enviament.
 function iniciVisible(e, limit) {
   if (!e.clau.startsWith('aemet:') || !e.comenca) return e.inici;
-  const comenca = llegeixHora(e.comenca);
-  return comenca > llegeixHora(e.inici) && comenca < new Date(limit) ? e.comenca : e.inici;
+  const comenca = llegeixHora(comencaDe(e));
+  return comenca > llegeixHora(e.inici) && comenca < new Date(limit) ? comencaDe(e) : e.inici;
+}
+
+// Quan comença el que es mostra: si Meteocat en cobreix les primeres hores
+// (`cobert_fins`), quan deixa de cobrir-les. Fins aleshores la fitxa deia
+// «Actiu ara» i la portada, l'hora en què comença (ADR 0101).
+function comencaDe(e) {
+  return e.cobert_fins && e.comenca && new Date(e.cobert_fins) > new Date(e.comenca) ? e.cobert_fins : e.comenca;
 }
 
 // Què diu la capçalera d'una fitxa que no ha acabat. La pausa passa davant
@@ -91,7 +98,7 @@ function iniciVisible(e, limit) {
 // 22-11-2026; ADR 0101).
 function estatObert(e, ara) {
   if (e.en_pausa) return 'pausa';
-  if (e.comenca && new Date(e.comenca) > ara) return 'previst';
+  if (e.comenca && new Date(comencaDe(e)) > ara) return 'previst';
   return 'actiu';
 }
 
@@ -218,7 +225,7 @@ function fitxa(e, ara, sub = false) {
     // (revisor, 18-10-2026; ADR 0101).
     estat.append(element('span', 'episodi-previst', T('Previst')), ' · ');
   } else estat.append(element('span', 'episodi-actiu', T('Actiu ara')), ' · ');
-  estat.append(!fi && estatObert(e, ara) === 'previst' ? T`Comença ${moment(e.comenca)}` : quan(e, fi, ara));
+  estat.append(!fi && estatObert(e, ara) === 'previst' ? T`Comença ${moment(comencaDe(e))}` : quan(e, fi, ara));
   // L'última actualització, com a «Avisos actius» (Juanjo, 17-10-2026).
   const pub = !fi && publicacioEpisodi(e);
   if (pub && pub.actualitzat) estat.append(` · ${textPublicacio(pub)}`);
@@ -369,10 +376,10 @@ const esAvisOficial = (l) => /^(És|Es) un av[ií]s/.test(l.map((t) => t.t).join
 function grupsAemet(actius, ara = new Date()) {
   const aemet = actius.filter((e) => e.clau.startsWith('aemet:'));
   const tipus = (e) => e.clau.split(':')[1];
-  const frases = frasesAvisos(aemet.map((e) => ({ nivel: e.nivell, tipo: tipus(e), inicio: e.comenca || e.inici,
+  const frases = frasesAvisos(aemet.map((e) => ({ nivel: e.nivell, tipo: tipus(e), inicio: comencaDe(e) || e.inici,
     fin: e.fins || '2999-12-31T23:59:59Z' })), ara);
   const fraseDe = (e) => {
-    const a = Math.max(new Date(e.comenca || e.inici).getTime(), ara.getTime());
+    const a = Math.max(new Date(comencaDe(e) || e.inici).getTime(), ara.getTime());
     const b = e.fins ? new Date(e.fins).getTime() + 1000 : Infinity;
     return frases.findIndex((f) => f.nivell === e.nivell && f.tipus.has(tipus(e))
       && f.franges.some(([c, d]) => a < d && c < b));
@@ -390,7 +397,7 @@ function grupsAemet(actius, ara = new Date()) {
 
 function fitxaGrup(grup, ara) {
   if (grup.length === 1) return fitxa(grup[0], ara);
-  grup.sort((x, y) => new Date(x.comenca || x.inici) - new Date(y.comenca || y.inici));
+  grup.sort((x, y) => new Date(comencaDe(x) || x.inici) - new Date(comencaDe(y) || y.inici));
   const e0 = grup[0];
   const cercle = [...(((trossos(textFitxa(e0, ara))[0] || [])[0] || {}).t || '')][0];
   const art = element('article', `avis-item episodi grup-aemet ${CLASSE_CERCLE[cercle] || 'compte'}`);
@@ -400,7 +407,7 @@ function fitxaGrup(grup, ara) {
   titol.append(`${cercle ? `${cercle} ` : ''}`, element('strong', null,
     T`AEMET: avís ${TD(e0.nivell)} per ${tipus.map((x) => TD(x)).join(T(' i '))} al Vallès`));
   const estat = element('p', 'episodi-quan');
-  const comenca = (e) => new Date(e.comenca || e.inici);
+  const comenca = (e) => new Date(comencaDe(e) || e.inici);
   if (grup.some((e) => comenca(e) <= ara)) estat.append(element('span', 'episodi-actiu', T('Actiu ara')));
   else {
     const primer = new Date(Math.min(...grup.map((e) => comenca(e).getTime()))).toISOString();
