@@ -216,6 +216,21 @@ class Revisio(unittest.TestCase):
         context = demana.call_args[0][0] if demana.called else ""
         self.assertIsInstance(context, str)
 
+    def test_una_proposta_es_contesta_des_de_l_agenda(self):
+        problema = {"gravetat": "mitjana", "on": "fitxa Meteocat", "que": "no quadra",
+                    "correccio": {"tipus": "text", "fitxa": FITXA, "ca": "<b>Text nou</b>"}}
+        self.revisa(ARA, [problema])
+        n, p = next(iter(RV.llegeix(RV.ESTAT, {})["preguntes"].items()))
+        self.assertEqual((p["accio"], p["que"], p["despres"]), ("proposta", "no quadra", "Text nou"))
+        with self.assertRaises(ValueError):
+            RV.respon(n, "desfes", ARA)            # una proposta no té res a desfer
+        self.assertEqual(RV.respon(n, "aplica", ARA), "Aplicado")
+        self.assertEqual(RV.llegeix(RV.CORRECCIONS, {})["fitxes"][RV.fitxa_normal(FITXA)]["ca"], "<b>Text nou</b>")
+        self.assertTrue(os.path.exists(RV.PUBLICA_ARA))
+        self.assertEqual(self.enviats[-1][0], "editMessageReplyMarkup")
+        with self.assertRaises(ValueError):
+            RV.respon(n, "deixa", ARA)             # només un cop
+
     def test_greu_sense_correccio_en_un_sol_missatge(self):
         ps = [{"gravetat": "alta", "on": "portada", "que": "plou i no plou"},
               {"gravetat": "mitjana", "on": "Si surts", "que": "bé amb pluja"},

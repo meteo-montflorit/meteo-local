@@ -138,3 +138,4 @@ Plantilla: [0000-plantilla.md](0000-plantilla.md). Para crear uno: `nuevo-adr "T
 | [0132](0132-el-tipo-de-cada-aviso-a-juanjo.md) | El tipo de cada aviso a Juanjo | aceptado |
 | [0133](0133-temperatura-al-amanecer.md) | La temperatura al amanecer | aceptado |
 | [0134](0134-belen-de-las-fiestas.md) | Un belén pequeño en las fiestas | aceptado |
+| [0135](0135-contestar-al-revisor-desde-la-agenda.md) | Contestar al revisor desde la agenda de Juanjo | aceptado |

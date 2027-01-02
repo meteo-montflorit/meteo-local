@@ -35,6 +35,7 @@ Qué puede hacer con lo que encuentra (Juanjo, 18-10-2026, «me parece bien»):
 Uso:
   python3 revisor.py revisa CASA.json AVISOS.json   después de cada publicación (reloj.sh)
   python3 revisor.py respostes                      los botones de Juanjo (cada minuto)
+  python3 revisor.py respon N aplica|deixa|desfes   su respuesta desde «Para ti» de su agenda (ADR 0135)
   python3 revisor.py prova CASA.json AVISOS.json    revisa ya, sin aplicar ni avisar (imprime)
   python3 revisor.py estat                          las últimas revisiones
 """
@@ -634,7 +635,8 @@ def revisa(casa_json, avisos_json, moment=None, prova=False, demana_=None, pagin
                     r, _ = envia(missatge(p, accio, abans, despres), "decide" if accio == "proposta" else "revisar",
                                  reply_markup=botons(n, accio))
                     preguntes[n] = {"missatge": r["message_id"], "accio": accio, "correccio": c,
-                                    "t": H.clau(moment)}
+                                    "t": H.clau(moment), "on": p.get("on"), "que": p.get("que"),
+                                    "per_que": p.get("per_que"), "abans": netja(abans), "despres": netja(despres)}
                 except Exception as ex:
                     fets.append({"error_telegram": str(ex)})
             elif p.get("gravetat") in ("alta", "mitjana"):
@@ -690,6 +692,47 @@ def llegeix_publiques(casa_json, avisos_json):
         return llegeix(sortida, {})
 
 
+def aplica_resposta(p, accio, moment=None):
+    """Hace lo que Juanjo ha decidido sobre una pregunta y la da por contestada. Devuelve cómo se dice."""
+    c = p.get("correccio") or {}
+    clau = fitxa_normal(c["fitxa"]) if c.get("fitxa") else c.get("avis")
+    if accio == "aplica" and clau:
+        cs = llegeix(CORRECCIONS, {"fitxes": {}, "avisos": {}})
+        grup = "fitxes" if c.get("fitxa") else "avisos"
+        cs.setdefault(grup, {})[clau] = {
+            "original": c.get("original_empremta"), "ca": c.get("ca") or c.get("abans_ca"),
+            "es": c.get("es") or c.get("ca") or c.get("abans_ca"), "tanca": c.get("tipus") == "tanca_fitxa",
+            "fi_ca": c.get("fi_ca"), "fi_es": c.get("fi_es"),
+            "hora": H.clau(moment or ara()), "motiu": "aprovat per Juanjo"}
+        desa(CORRECCIONS, cs)
+    elif accio == "desfes" and clau:
+        desfes(clau)
+    p["resposta"] = accio
+    return {"aplica": "Aplicado", "deixa": "Dejado como estaba", "desfes": "Deshecho"}.get(accio, accio)
+
+
+def marca_boto(cfg, p, text):
+    """El mensaje de Telegram, sin botones y con lo que se ha decidido."""
+    telegram("editMessageReplyMarkup", chat_id=cfg["chat_id"], message_id=p["missatge"],
+             reply_markup={"inline_keyboard": [[{"text": text, "callback_data": "rev:fet"}]]})
+
+
+def respon(n, accio, moment=None):
+    """La respuesta dada fuera de Telegram, en «Para ti» de la agenda de Juanjo (ADR 0135)."""
+    estat = llegeix(ESTAT, {})
+    p = (estat.get("preguntes") or {}).get(n)
+    if not p or p.get("resposta") or accio not in {"corregit": ("desfes",), "proposta": ("aplica", "deixa")}.get(p["accio"], ()):
+        raise ValueError("esa pregunta ya está contestada o ha caducado")
+    text = aplica_resposta(p, accio, moment)
+    desa(ESTAT, estat)
+    open(PUBLICA_ARA, "w").close()
+    try:
+        marca_boto({"chat_id": chat_juanjo()}, p, text)
+    except Exception:
+        pass       # ya está hecho: si Telegram no responde, solo queda el botón a la vista
+    return text
+
+
 def respostes(moment=None):
     """Los botones de Juanjo: Aplicar, Dejar, Deshacer. Como boira.py, sin
     marcar las respuestas como leídas (getUpdates sin offset)."""
@@ -709,25 +752,10 @@ def respostes(moment=None):
         p = pendents.get(n)
         if not p or p.get("resposta"):
             continue
-        c = p.get("correccio") or {}
-        clau = fitxa_normal(c["fitxa"]) if c.get("fitxa") else c.get("avis")
-        text = {"aplica": "Aplicado", "deixa": "Dejado como estaba", "desfes": "Deshecho"}.get(accio, accio)
-        if accio == "aplica" and clau:
-            cs = llegeix(CORRECCIONS, {"fitxes": {}, "avisos": {}})
-            grup = "fitxes" if c.get("fitxa") else "avisos"
-            cs.setdefault(grup, {})[clau] = {
-                "original": c.get("original_empremta"), "ca": c.get("ca") or c.get("abans_ca"),
-                "es": c.get("es") or c.get("ca") or c.get("abans_ca"), "tanca": c.get("tipus") == "tanca_fitxa",
-                "fi_ca": c.get("fi_ca"), "fi_es": c.get("fi_es"),
-                "hora": H.clau(moment or ara()), "motiu": "aprovat per Juanjo"}
-            desa(CORRECCIONS, cs)
-        elif accio == "desfes" and clau:
-            desfes(clau)
-        p["resposta"] = accio
+        text = aplica_resposta(p, accio, moment)
         fetes += 1
         try:
-            telegram("editMessageReplyMarkup", chat_id=cfg["chat_id"], message_id=p["missatge"],
-                     reply_markup={"inline_keyboard": [[{"text": text, "callback_data": "rev:fet"}]]})
+            marca_boto(cfg, p, text)
             telegram("answerCallbackQuery", callback_query_id=q["id"], text=text)
         except Exception:
             pass
@@ -764,6 +792,11 @@ if __name__ == "__main__":
             print(f"{r['motiu']}: {len(r['problemes'])} problema(es)")
     elif ordre == "respostes":
         respostes()
+    elif ordre == "respon" and len(sys.argv) == 4:
+        try:
+            print(respon(sys.argv[2], sys.argv[3]))
+        except ValueError as e:
+            sys.exit(str(e))
     elif ordre == "estat":
         mostra_estat()
     else:
