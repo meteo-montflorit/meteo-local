@@ -879,3 +879,21 @@ las primeras. Ahora la ficha guarda hasta cuándo (`cobert_fins`) y lo dice:
 retira el suyo antes de que empiece, la frase se quita; una vez empezado, se
 queda. Prueba: `tests/test_smp.py`
 (`test_la_fitxa_de_l_aemet_diu_fins_quan_la_cobreix_meteocat`).
+
+## Cambio del 2-1-2027 (3.251.2): de madrugada, la noche en curso es «aquesta matinada»
+
+**Hallazgo leve del revisor de las 03:10 UTC, real.** El resumen de «Consultes»
+empezaba con «Aquesta nit, fred i cobert» y acababa con «aquesta nit, amb molt
+de fred i poc ennuvolat»: la noche en curso y la siguiente, con el mismo
+nombre. Pasada la medianoche, lo que queda de la noche en curso es ahora
+«aquesta matinada» («esta madrugada»), y «aquesta nit», solo la que viene. La
+frase de la portada, que solo llega hasta la mañana y no se contradecía, usa la
+misma palabra para que las dos digan lo mismo. Las horas de los tramos no
+cambian. Pruebas: `tests/test_bot.py`
+(`test_de_matinada_la_nit_en_curs_no_es_diu_com_la_que_ve`) y
+`tests/test_web.py` (`test_la_frase_del_bot_es_la_de_la_targeta`).
+
+**El de las 03:46 UTC, falsa alarma.** Decía que «De 6 a 8 h, risc de pluja» no
+cuadraba con un 8 % a las 7 h. A las 04:46, la franja de 7 a 8 acaba a más de
+3 horas, y para esas el umbral aprendido es el 5 %, no el 10 %. Las
+instrucciones del revisor lo explican.

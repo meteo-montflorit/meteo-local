@@ -290,6 +290,9 @@ function resumTram(t) {
 // digui res diferent. Si plou o el radar en veu, la pluja la diu el radar:
 // aquí, la seva conclusió, i el requadre, sota la gràfica.
 const QUAN_TRAM = { Matí: () => T('Aquest matí'), Tarda: () => T('Aquesta tarda'), Nit: () => T('Aquesta nit') };
+// La nit ja començada, després de mitjanit: «aquesta nit» és la que ve
+// (revisor, 02-01-2027; ADR 0101). Com bot.frase_cel.
+const QUAN_MATINADA = () => T('Aquesta matinada');
 const QUAN_TRAM_DEMA = { Matí: () => T('Demà al matí'), Tarda: () => T('Demà a la tarda'), Nit: () => T('Demà a la nit') };
 
 // Com es nota el tram, en paraules del carrer i sense xifres (Juanjo,
@@ -343,7 +346,8 @@ function fraseCelAra(hores, ara = new Date()) {
   const dema = sumaDies(ara, 1);
   const parts = trams.map((t) => {
     const nom = t.clau.split('|')[1];
-    const quan = (t.files[0] && diaLocal(t.files[0].hora) === dema
+    const matinada = nom === 'Nit' && t.files[0] && Number(horaLocal(t.files[0].hora)) < 7;
+    const quan = matinada ? QUAN_MATINADA() : (t.files[0] && diaLocal(t.files[0].hora) === dema
       && nom !== 'Nit' ? QUAN_TRAM_DEMA : QUAN_TRAM)[nom]();
     return [quan, t.cel[0].toLowerCase(), sensacioTram(t)];
   });

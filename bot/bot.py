@@ -874,6 +874,9 @@ CEL_FRASE = {"ca": ("serè", "poc ennuvolat", "mig ennuvolat", "molt ennuvolat",
              "es": ("despejado", "poco nuboso", "nuboso", "muy nuboso", "cubierto", "niebla")}
 QUAN_FRASE = {"ca": {"Matí": "Aquest matí", "Tarda": "Aquesta tarda", "Nit": "Aquesta nit"},
               "es": {"Matí": "Esta mañana", "Tarda": "Esta tarde", "Nit": "Esta noche"}}
+# La nit ja començada, després de mitjanit: «aquesta nit» és la que ve, i les
+# dues sortien amb el mateix nom a la mateixa frase (revisor, 02-01-2027).
+QUAN_MATINADA = {"ca": "Aquesta matinada", "es": "Esta madrugada"}
 # Al resum de demà el títol ja diu que és demà.
 QUAN_FRASE_DEMA = {"ca": {"Matí": "Al matí", "Tarda": "A la tarda", "Nit": "A la nit"},
                    "es": {"Matí": "Por la mañana", "Tarda": "Por la tarde", "Nit": "Por la noche"}}
@@ -944,7 +947,8 @@ def frase_cel(hores, idioma, dia, dema=False):
     if len(grups) > 1 and len(grups[0][1]) <= 1:
         grups = grups[1:]
     quan = (QUAN_FRASE_DEMA if dema else QUAN_FRASE)[idioma]
-    parts = [[quan[nom], cel_frase(fs, idioma), sensacio_tram(fs, nom)] for (_, nom), fs in grups]
+    parts = [[QUAN_MATINADA[idioma] if d < dia else quan[nom], cel_frase(fs, idioma), sensacio_tram(fs, nom)]
+             for (d, nom), fs in grups]
     parts = [p for p in parts if p[1]]
     if not parts:
         return None

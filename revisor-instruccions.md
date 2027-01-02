@@ -160,6 +160,13 @@ inclúyelas si son reales, explicando por qué.
   franja dentro de horas ya avisadas (el 18-10-2026, «Acumulació» pasó de
   0-24 h a 6-24 h y martes 0-6 h, ya avisado por otro meteoro) no genera
   mensaje ni cambia esa hora: no es un error.
+- El umbral de lluvia de «Si surts» se aplica hora por hora, según cuánto falta
+  para que **acabe** esa hora: hasta 3 horas, `sortir_llindars.curt`; más
+  tarde, `llarg`, que puede ser más bajo (un 5 %). A las 04:46, un 8 % de 7 a
+  8 h cuenta como riesgo, porque esa hora acaba a las 8, a más de 3 horas: no
+  es un error (revisor, 02-01-2027).
+- De madrugada, «aquesta matinada» es lo que queda de la noche en curso y
+  «aquesta nit», la que viene (3.251.2).
 - Los textos oficiales (nombres de meteoros, umbrales, avisos de Renfe y FGC)
   van en su idioma original y no se traducen: eso no es un error.
 - Una ficha de «Perill» con `fins` ya pasado sale como acabada en la página

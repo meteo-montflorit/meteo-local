@@ -1768,6 +1768,20 @@ class FraseCel(unittest.TestCase):
         files = self.hores("2026-10-23", 13, 21, lambda h: 20, lambda h: 10)
         self.assertTrue(B.frase_cel(files, "ca", avui).startswith("Aquesta tarda,"))
 
+    def test_de_matinada_la_nit_en_curs_no_es_diu_com_la_que_ve(self):
+        # A les 04:10, «Aquesta nit, fred i cobert; … aquesta nit, amb molt de fred i
+        # poc ennuvolat»: dues nits amb el mateix nom (revisor, 02-01-2027; ADR 0101).
+        avui = dt.date(2027, 1, 2)
+        files = (self.hores("2027-01-02", 4, 7, lambda h: 8, lambda h: 95)
+                 + self.hores("2027-01-02", 7, 21, lambda h: 12, lambda h: 95)
+                 + self.hores("2027-01-02", 21, 31, lambda h: 3, lambda h: 30))
+        self.assertEqual(B.frase_cel(files, "ca", avui),
+                         "Aquesta matinada, fred i cobert; aquest matí i aquesta tarda, fresc i cobert; "
+                         "aquesta nit, amb molt de fred i poc ennuvolat.")
+        self.assertEqual(B.frase_cel(files, "es", avui),
+                         "Esta madrugada, frío y cubierto; esta mañana y esta tarde, fresco y cubierto; "
+                         "esta noche, con mucho frío y poco nuboso.")
+
     def test_l_avis_que_segueix_l_endema_diu_quan_acaba(self):
         # «fins a les 00:00» d'un avís que durava fins a les 13 h de l'endemà, mentre la
         # portada i «Perill» ho deien bé (revisor, 19-12-2026; ADR 0101).

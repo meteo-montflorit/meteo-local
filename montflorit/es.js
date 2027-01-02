@@ -529,6 +529,7 @@ var IDIOMA = {
     "Aquest matí": "Esta mañana",
     "Aquesta tarda": "Esta tarde",
     "Aquesta nit": "Esta noche",
+    "Aquesta matinada": "Esta madrugada",
     "Demà al matí": "Mañana por la mañana",
     "Demà a la tarda": "Mañana por la tarde",
     "Demà a la nit": "Mañana por la noche",

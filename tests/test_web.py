@@ -712,6 +712,14 @@ class Web(unittest.TestCase):
             expr = f"fraseCelAra({json.dumps(files)}, new Date())"
             self.assertEqual(B.frase_cel(files, "ca", dt.date(2026, 10, 23)), self.avalua("2026-10-23T09:30:00+02:00", expr))
             self.assertEqual(B.frase_cel(files, "es", dt.date(2026, 10, 23)), js_es(expr, "2026-10-23T09:30:00+02:00"))
+        # De matinada, la nit en curs és «aquesta matinada» a tots dos llocs (revisor, 02-01-2027).
+        files = [{**f, "hora": f"2026-10-23T{h:02d}:00", "fins": f"2026-10-23T{h + 1:02d}:00", "nuvols": 95 if h < 7 else 10}
+                 for h, f in enumerate(hores(lambda h: 8, lambda h: 95)[:10], start=3)]
+        expr = f"fraseCelAra({json.dumps(files)}, new Date())"
+        frase = self.avalua("2026-10-23T03:30:00+02:00", expr)
+        self.assertEqual(frase, "Aquesta matinada, fred i cobert; aquest matí, encara fred i serè.")
+        self.assertEqual(B.frase_cel(files, "ca", dt.date(2026, 10, 23)), frase)
+        self.assertEqual(B.frase_cel(files, "es", dt.date(2026, 10, 23)), js_es(expr, "2026-10-23T03:30:00+02:00"))
 
     def test_fiabilitat_les_oficials_a_les_mateixes_hores(self):
         # Juanjo, 23-10-2026: «aemet acierta siempre con la lluvia?». La web, a les hores de l'AEMET on n'hi
